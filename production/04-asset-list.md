@@ -1,0 +1,139 @@
+# 04 — Asset List
+
+**Status: DRAFT — for review.** Nothing on this list has been installed, downloaded, purchased or recorded. Every item marked **DECIDE** needs your call before work starts.
+
+---
+
+## 0. Ground rules for this asset set
+
+1. **Zero external footage.** No stock clips, no AI video, no photography. Every pixel of S1–S8 is drawn as vector/SVG + CSS in React, which is what keeps eight very different scenes looking like one film.
+2. **Everything local at render time.** Fonts, audio and images live in `public/` and are loaded via `staticFile()`. The render must succeed with the network off.
+3. **No package installs without approval.** Items in §2 are the only candidate additions and each is marked optional.
+
+---
+
+## 1. Project configuration changes (code, not assets — listed so nothing is missed later)
+
+| ID | Item | Current | Target |
+|---|---|---|---|
+| CFG-1 | Composition id | `MyComp` | `SolarExplainer` |
+| CFG-2 | Width × height | 1280 × 720 | 1920 × 1080 |
+| CFG-3 | fps | 30 | 30 *(D1: 60 optional)* |
+| CFG-4 | durationInFrames | 60 | **2250** |
+| CFG-5 | Root registration | stub returns `null` | scene `Track` with explicit `from` / `durationInFrames` per scene |
+| CFG-6 | Scene components | none | 8 scene components + shared primitives (§4) |
+| CFG-7 | `remotion.config.ts` | jpeg stills, rspack, overwrite | unchanged; add `Config.setEntryPoint` only if needed |
+| CFG-8 | Props schema | `type Props = {}` | `zod` schema per scene for Studio-editable text/timing, if interactivity is wanted |
+
+Existing: Remotion `4.0.551`, React `19.3.1`, `@remotion/cli`, TypeScript `5.9.3`, `npm run lint` = `eslint src && tsc`.
+
+**Governance check (DECIDE):** Remotion requires a company licence above its free-tier team size. This is a commercial YouTube publish, so verify the current terms before shipping — the project README already links the licence.
+
+## 2. Candidate package additions — all optional, all need approval
+
+| ID | Package | Why | Verdict |
+|---|---|---|---|
+| DEP-1 | `@remotion/transitions` | `fade()` / `slide()` between scenes | **Not needed.** Only one true dissolve exists (S7→S8); author it manually to keep the 2250-frame sum exact. |
+| DEP-2 | `@remotion/google-fonts` | convenience font loading | **Avoid.** It fetches at runtime/bundle time; prefer local files (FNT-1/2). |
+| DEP-3 | `@remotion/paths` | stroke animation along a path (sine wave, wire) | **Optional, low value.** SVG `stroke-dasharray` driven by `useCurrentFrame()` does it. |
+| DEP-4 | `zod` + `@remotion/zod-types` | editable props in Studio | **Optional** — recommend yes if you want to retune timings in Studio without code. |
+| DEP-5 | `@remotion/media-utils` | waveform/loudness inspection of the VO | **Optional**, useful only for conforming to the recorded read. |
+
+No Elements library install is proposed — reusable components here are specific to this film's look, and pulling in a component kit is the fastest route to the generic-explainer look the brief rules out.
+
+---
+
+## 3. Design tokens (build first; everything else consumes them)
+
+| ID | Token | Value |
+|---|---|---|
+| TOK-1 | `palette` | the 14 colours in [01-creative-brief.md](file:///C:/projects/youtube-generator/solar-explainer/production/01-creative-brief.md) §4 |
+| TOK-2 | `type` | Newsreader display 84/110/140 px; Plex Sans label 48/44 px; decorative 40/36 px |
+| TOK-3 | `ease` | `EASE_OUT_EXPO` = cubic-bezier(0.16,1,0.3,1); `EASE_IN_OUT_SOFT` for loops; no default `ease-in-out` |
+| TOK-4 | `safe` | 80 px sides, 100 px top/bottom at 1080p |
+| TOK-5 | `grain` | 3–4 % animated noise, seed-per-frame, overlay blend |
+| TOK-6 | `glow` | halation radius/opacity curve, warm lights only |
+| TOK-7 | `electron` | radius 7 px @1080p, trail 12–18 frames, `#4FD1E3` → `#7FF3FF` |
+| TOK-8 | `timeline` | the 8-scene frame table from [03-storyboard.md](file:///C:/projects/youtube-generator/solar-explainer/production/03-storyboard.md) — one exported constant, never hardcoded twice |
+
+---
+
+## 4. Art assets to build (all original vector components)
+
+| ID | Component | Used in | Complexity | Notes |
+|---|---|---|---|---|
+| ART-1 | `HouseExterior` (roof, panels, sun, sky gradient, motes) | S1, S8 | High | Must be reusable at dawn **and** dusk from one prop set |
+| ART-2 | `SiliconLattice` (3 parallax planes of nodes+bonds) | S2, S3, S4 | High | Deterministic generation from a seed; shimmer ≤ 0.5 % |
+| ART-3 | `PhotonBeam` + `PhotonImpact` (reflect / transmit / absorb) | S3 | High | Three outcomes, one component, mode prop |
+| ART-4 | `Electron` + `ElectronTrail` | S3, S4, S5, S7 | Medium | TOK-7; the film's character |
+| ART-5 | `CellCrossSection` (n-layer, p-layer, junction, contacts) | S4, S5 | High | The diode "valve" gesture lives here |
+| ART-6 | `ContactGrid` (grid-like front lines) | S4, S5 | Medium | Per DOE "grid-like lines on a solar cell" |
+| ART-7 | `WireFlow` + `ElectronShuffleStrip` | S5, S7 | Medium | The back-and-forth oscillator strip |
+| ART-8 | `WaveformDc` / `WaveformAc` (stroked SVG paths) | S5, S6, S7 | Medium | Sine must ease at crests |
+| ART-9 | `InverterBox` (+ LED) | S6, S7 | Low | Only cool object in warm scenes |
+| ART-10 | `RoomInterior` (socket, fridge, lamp, router) | S6 | High | Deadpan misfit-plug beat lives here |
+| ART-11 | `HouseCutaway` + `CircuitOverlay` (3 zones) | S8 | High | Zone illumination timings 64.2/65.4/66.6 |
+| ART-12 | `GridLineOut` (pole + substation silhouette) | S8 | Low | Distant, silhouette only — no utility branding |
+| ART-13 | `SandIngotWaferCell` inset chain | S2 | Medium | 4 icons, one strip |
+| ART-14 | `BatteryGhost` (AA outline + terminals) | S4 | Low | Aligns with the cell's `+`/`−` |
+| ART-15 | `GrainOverlay`, `Vignette`, `Halation` | all | Medium | Global finish pass |
+| ART-16 | `LabelLowerThird` + `MicroDiagram` | S2–S8 | Low | One shared anchor; enforces TOK-4 |
+| ART-17 | `EndCard` slot | S8 | Low | Blocked on brief decision D5 |
+
+## 5. Typography files
+
+| ID | Asset | Licence | Action |
+|---|---|---|---|
+| FNT-1 | **Newsreader** — Regular, Medium, Semibold + italic | SIL OFL 1.1 | **DECIDE** then download `.woff2` into `public/fonts/` |
+| FNT-2 | **IBM Plex Sans** — Medium, Semibold | SIL OFL 1.1 | same |
+| FNT-3 | Fallback stack (system sans) | — | include so a missing file degrades visibly, not silently |
+| ALT | Fraunces + Inter, if Newsreader reads too literary | OFL | decision at first preview |
+
+No font is fetched until FNT-1/2 are approved. `@font-face` with `staticFile()` paths, no Google Fonts `<link>`.
+
+## 6. Narration audio
+
+| ID | Item | Spec | Status |
+|---|---|---|---|
+| VO-1 | Final narration, 128 words | 48 kHz / 24-bit WAV mono, dry, one stem per scene + full take, ≥3 takes for S1 and S8 | **DECIDE (brief D2)** — human VO strongly preferred |
+| VO-2 | Timing export | JSON/TextGrid word-level in/out points | required to conform scene boundaries |
+| VO-3 | Temp read (if VO-1 is late) | placeholder at 2.19 w/s, same script | acceptable for layout only; **not** for publish |
+
+## 7. Music & sound design
+
+| ID | Asset | Where | Spec | Status |
+|---|---|---|---|---|
+| MUS-1 | Single score bed, 75.0 s | all | Three states: sparse tone → pulse → drop at 45.0 → re-entry at 55.0 → resolution at 69.2. Delivered as stem + full mix | **DECIDE (brief D3)** |
+| SFX-1 | Wind, distant birds, rooftop creak | S1, S8 | ambience loop | DECIDE |
+| SFX-2 | Granular "stone" texture + crystal chimes | S2 | | DECIDE |
+| SFX-3 | Photon reflect tick / transmit whoosh / absorb thump+chime | S3 | 3 variants, pitched | DECIDE |
+| SFX-4 | Electron release shimmer (ascending set) | S3 | | DECIDE |
+| SFX-5 | Rising electrical hum + valve click + terminal click | S4 | | DECIDE |
+| SFX-6 | Steady DC hum, water-flow bed | S5 | | DECIDE |
+| SFX-7 | Room tone, dull plastic clunk | S6 | | DECIDE |
+| SFX-8 | Charge-up riser → modulating mains hum | S6→S7 | amplitude must track the sine | DECIDE |
+| SFX-9 | Lamp switch click, fridge compressor, dog | S8 | | DECIDE |
+| SFX-10 | Sub-bass hits on the 3 hard cuts (5.9 / 45.0 / 55.0) | — | | DECIDE |
+| MIX-1 | Final mix | — | −14 LUFS integrated, ≤ −1 dBTP true peak | post-assembly |
+
+## 8. Not needed (explicitly)
+
+- Stock footage, photo licences, AI image or video generation
+- 3D models / a 3D renderer — all depth is faked with parallax planes
+- Captions/subtitle files (deliberately no burned-in subtitles; per-scene labels only)
+- Any network call at render time
+
+---
+
+## 9. Build order once this document is approved
+
+| Phase | Deliverable | Gate before next |
+|---|---|---|
+| P0 | CFG-1…CFG-5, TOK-1…TOK-8, empty scene shells | Studio opens, 2250-frame timeline visible, correct 1080p |
+| P1 | S1 + S8 exteriors, VO-3 temp read placed | the dawn/dusk rhyme reads on first preview |
+| P2 | S2–S5 mechanism scenes + ART-2/3/4/5/6 | chain legible with sound off |
+| P3 | S6–S7 + waveforms | the 45.0 s turn lands |
+| P4 | FNT-1/2 wired, all labels typeset | text passes the 84/44 px + safe-area checks |
+| P5 | MUS-1 + SFX pass, VO-1 conform to scene boundaries | runtime returns to exactly 2250 after conform |
+| P6 | Grain/halation/vignette finish, MIX-1 | acceptance criteria §10 of the brief checked one by one |
+| P7 | Render | **only on your explicit request** |

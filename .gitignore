@@ -2,6 +2,23 @@ node_modules
 dist
 .DS_Store
 .env
+.env.*
+!.env.example
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# Remotion build & cache artifacts
+build/
+.remotion/
+*.log
+
+# Editor / OS noise
+.vscode/
+.idea/
+Thumbs.db
+*.swp
+
+# Scratch verification artifacts (proof scripts, temp screenshots)
+production/scratch/
+production/tmp/
