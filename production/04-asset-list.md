@@ -1,6 +1,6 @@
 # 04 — Asset List
 
-**Status: DRAFT — for review.** Nothing on this list has been installed, downloaded, purchased or recorded. Every item marked **DECIDE** needs your call before work starts.
+**Status: reviewed 2026-12-25.** Updated for the corrected S4/S6 visuals and the recorded decisions D1–D6. Nothing on this list has been installed, downloaded, purchased or recorded. Every item still marked **DECIDE** needs your call before work starts.
 
 ---
 
@@ -18,7 +18,7 @@
 |---|---|---|---|
 | CFG-1 | Composition id | `MyComp` | `SolarExplainer` |
 | CFG-2 | Width × height | 1280 × 720 | 1920 × 1080 |
-| CFG-3 | fps | 30 | 30 *(D1: 60 optional)* |
+| CFG-3 | fps | 30 | 30 *(D1 recorded: 30 fps is final; the 60 fps alternate is withdrawn)* |
 | CFG-4 | durationInFrames | 60 | **2250** |
 | CFG-5 | Root registration | stub returns `null` | scene `Track` with explicit `from` / `durationInFrames` per scene |
 | CFG-6 | Scene components | none | 8 scene components + shared primitives (§4) |
@@ -33,7 +33,7 @@ Existing: Remotion `4.0.551`, React `19.3.1`, `@remotion/cli`, TypeScript `5.9.3
 
 | ID | Package | Why | Verdict |
 |---|---|---|---|
-| DEP-1 | `@remotion/transitions` | `fade()` / `slide()` between scenes | **Not needed.** Only one true dissolve exists (S7→S8); author it manually to keep the 2250-frame sum exact. |
+| DEP-1 | `@remotion/transitions` | `fade()` / `slide()` between scenes | **Not needed.** The only true dissolve is S7→S8, 45 frames (1845–1890) authored inside S7's own tail; hand-rolling it keeps the 2250-frame sum exact with no overlap subtraction. |
 | DEP-2 | `@remotion/google-fonts` | convenience font loading | **Avoid.** It fetches at runtime/bundle time; prefer local files (FNT-1/2). |
 | DEP-3 | `@remotion/paths` | stroke animation along a path (sine wave, wire) | **Optional, low value.** SVG `stroke-dasharray` driven by `useCurrentFrame()` does it. |
 | DEP-4 | `zod` + `@remotion/zod-types` | editable props in Studio | **Optional** — recommend yes if you want to retune timings in Studio without code. |
@@ -47,14 +47,14 @@ No Elements library install is proposed — reusable components here are specifi
 
 | ID | Token | Value |
 |---|---|---|
-| TOK-1 | `palette` | the 14 colours in [01-creative-brief.md](file:///C:/projects/youtube-generator/solar-explainer/production/01-creative-brief.md) §4 |
+| TOK-1 | `palette` | the 14 colours in [01-creative-brief.md](./01-creative-brief.md) §4 |
 | TOK-2 | `type` | Newsreader display 84/110/140 px; Plex Sans label 48/44 px; decorative 40/36 px |
 | TOK-3 | `ease` | `EASE_OUT_EXPO` = cubic-bezier(0.16,1,0.3,1); `EASE_IN_OUT_SOFT` for loops; no default `ease-in-out` |
 | TOK-4 | `safe` | 80 px sides, 100 px top/bottom at 1080p |
 | TOK-5 | `grain` | 3–4 % animated noise, seed-per-frame, overlay blend |
 | TOK-6 | `glow` | halation radius/opacity curve, warm lights only |
 | TOK-7 | `electron` | radius 7 px @1080p, trail 12–18 frames, `#4FD1E3` → `#7FF3FF` |
-| TOK-8 | `timeline` | the 8-scene frame table from [03-storyboard.md](file:///C:/projects/youtube-generator/solar-explainer/production/03-storyboard.md) — one exported constant, never hardcoded twice |
+| TOK-8 | `timeline` | the 8-scene frame table from [03-storyboard.md](./03-storyboard.md) — one exported constant, never hardcoded twice |
 
 ---
 
@@ -62,23 +62,23 @@ No Elements library install is proposed — reusable components here are specifi
 
 | ID | Component | Used in | Complexity | Notes |
 |---|---|---|---|---|
-| ART-1 | `HouseExterior` (roof, panels, sun, sky gradient, motes) | S1, S8 | High | Must be reusable at dawn **and** dusk from one prop set |
+| ART-1 | `HouseExterior` (roof, panels, sun, sky gradient, motes) | S1, S8 | High | Must be reusable at dawn **and** dusk from one prop set; region-neutral modern house, no local architectural cues (brief D4) |
 | ART-2 | `SiliconLattice` (3 parallax planes of nodes+bonds) | S2, S3, S4 | High | Deterministic generation from a seed; shimmer ≤ 0.5 % |
 | ART-3 | `PhotonBeam` + `PhotonImpact` (reflect / transmit / absorb) | S3 | High | Three outcomes, one component, mode prop |
-| ART-4 | `Electron` + `ElectronTrail` | S3, S4, S5, S7 | Medium | TOK-7; the film's character |
-| ART-5 | `CellCrossSection` (n-layer, p-layer, junction, contacts) | S4, S5 | High | The diode "valve" gesture lives here |
+| ART-4 | `Electron` + `ElectronTrail` | S3, S4, S5, S7 | Medium | TOK-7; the film's character. Also renders the unlabelled amber **pair partner** (hole glyph, same radius, `#FFD27A` outline) used only in S4 beat 1 — one component family, no new asset |
+| ART-5 | `CellCrossSection` (front layer, back layer, field band, contacts) | S4, S5 | High | The **directional field band** (beat 2), pair generation (beat 1) and the front-face collection gradient (beat 3) live here. A slope, not a gate: no bounce, no refusal, no valve gesture |
 | ART-6 | `ContactGrid` (grid-like front lines) | S4, S5 | Medium | Per DOE "grid-like lines on a solar cell" |
 | ART-7 | `WireFlow` + `ElectronShuffleStrip` | S5, S7 | Medium | The back-and-forth oscillator strip |
-| ART-8 | `WaveformDc` / `WaveformAc` (stroked SVG paths) | S5, S6, S7 | Medium | Sine must ease at crests |
+| ART-8 | `WaveformDc` / `WaveformAc` (stroked SVG paths) + one shared zero axis | S5, S6, S7 | Medium | Sine must ease at crests. S6 draws **both** traces on the same axis for the supply comparison — reuse, not a new component. No frequency, no Hz, no time ticks |
 | ART-9 | `InverterBox` (+ LED) | S6, S7 | Low | Only cool object in warm scenes |
-| ART-10 | `RoomInterior` (socket, fridge, lamp, router) | S6 | High | Deadpan misfit-plug beat lives here |
+| ART-10 | `RoomInterior` (appliance wall, fridge, lamp, router) | S6 | High | The DC/AC **shape-comparison overlay** lives here. No plug, socket or adapter geometry anywhere; any outlet face stays generic and out of focus (brief D4) |
 | ART-11 | `HouseCutaway` + `CircuitOverlay` (3 zones) | S8 | High | Zone illumination timings 64.2/65.4/66.6 |
-| ART-12 | `GridLineOut` (pole + substation silhouette) | S8 | Low | Distant, silhouette only — no utility branding |
+| ART-12 | `GridLineOut` (pole + substation silhouette) | S8 | Low | Distant, silhouette only — no utility branding, region-neutral pole style (brief D4) |
 | ART-13 | `SandIngotWaferCell` inset chain | S2 | Medium | 4 icons, one strip |
 | ART-14 | `BatteryGhost` (AA outline + terminals) | S4 | Low | Aligns with the cell's `+`/`−` |
 | ART-15 | `GrainOverlay`, `Vignette`, `Halation` | all | Medium | Global finish pass |
 | ART-16 | `LabelLowerThird` + `MicroDiagram` | S2–S8 | Low | One shared anchor; enforces TOK-4 |
-| ART-17 | `EndCard` slot | S8 | Low | Blocked on brief decision D5 |
+| ART-17 | `EndCard` slot | — | — | **Withdrawn — D5 recorded: no end card.** Row kept so the decision stays auditable; frames 2232–2250 belong to the fade |
 
 ## 5. Typography files
 
@@ -95,23 +95,25 @@ No font is fetched until FNT-1/2 are approved. `@font-face` with `staticFile()` 
 
 | ID | Item | Spec | Status |
 |---|---|---|---|
-| VO-1 | Final narration, 128 words | 48 kHz / 24-bit WAV mono, dry, one stem per scene + full take, ≥3 takes for S1 and S8 | **DECIDE (brief D2)** — human VO strongly preferred |
+| VO-1 | Final narration, 128 words | 48 kHz / 24-bit WAV mono, dry, one stem per scene + full take, ≥3 takes for S1 and S8 | **OPEN — D2 recorded: no provider selected yet.** Human VO remains the intent for the master |
 | VO-2 | Timing export | JSON/TextGrid word-level in/out points | required to conform scene boundaries |
-| VO-3 | Temp read (if VO-1 is late) | placeholder at 2.19 w/s, same script | acceptable for layout only; **not** for publish |
+| VO-3 | Temp TTS read — **the planned path for the first preview (D2)** | placeholder at 2.19 w/s over the 128-word script | for layout and conform only; **must not reach a published export** |
 
 ## 7. Music & sound design
 
+**D3 recorded: no audio source chosen.** Nothing below is licensed, commissioned, downloaded or pulled from a library until you decide. The specs describe the intended sound, not a sourcing instruction.
+
 | ID | Asset | Where | Spec | Status |
 |---|---|---|---|---|
-| MUS-1 | Single score bed, 75.0 s | all | Three states: sparse tone → pulse → drop at 45.0 → re-entry at 55.0 → resolution at 69.2. Delivered as stem + full mix | **DECIDE (brief D3)** |
+| MUS-1 | Single score bed, 75.0 s | all | Three states: sparse tone → pulse → drop at 45.0 → re-entry at 55.0 → resolution at 69.2. Delivered as stem + full mix | **DECIDE (D3 open)** |
 | SFX-1 | Wind, distant birds, rooftop creak | S1, S8 | ambience loop | DECIDE |
 | SFX-2 | Granular "stone" texture + crystal chimes | S2 | | DECIDE |
 | SFX-3 | Photon reflect tick / transmit whoosh / absorb thump+chime | S3 | 3 variants, pitched | DECIDE |
 | SFX-4 | Electron release shimmer (ascending set) | S3 | | DECIDE |
-| SFX-5 | Rising electrical hum + valve click + terminal click | S4 | | DECIDE |
+| SFX-5 | Rising electrical hum + a soft **directional sweep** per crossing of the field band + terminal click | S4 | the sweep pans and pitches front-ward; no percussive gate | DECIDE |
 | SFX-6 | Steady DC hum, water-flow bed | S5 | | DECIDE |
-| SFX-7 | Room tone, dull plastic clunk | S6 | | DECIDE |
-| SFX-8 | Charge-up riser → modulating mains hum | S6→S7 | amplitude must track the sine | DECIDE |
+| SFX-7 | Room tone + the DC hum held a fraction **detuned** against it | S6 | the detune never resolves inside the scene | DECIDE |
+| SFX-8 | Charge-up riser → modulating mains hum | S6→S7 | amplitude must track the sine; this is where the detune resolves | DECIDE |
 | SFX-9 | Lamp switch click, fridge compressor, dog | S8 | | DECIDE |
 | SFX-10 | Sub-bass hits on the 3 hard cuts (5.9 / 45.0 / 55.0) | — | | DECIDE |
 | MIX-1 | Final mix | — | −14 LUFS integrated, ≤ −1 dBTP true peak | post-assembly |
@@ -131,8 +133,8 @@ No font is fetched until FNT-1/2 are approved. `@font-face` with `staticFile()` 
 |---|---|---|
 | P0 | CFG-1…CFG-5, TOK-1…TOK-8, empty scene shells | Studio opens, 2250-frame timeline visible, correct 1080p |
 | P1 | S1 + S8 exteriors, VO-3 temp read placed | the dawn/dusk rhyme reads on first preview |
-| P2 | S2–S5 mechanism scenes + ART-2/3/4/5/6 | chain legible with sound off |
-| P3 | S6–S7 + waveforms | the 45.0 s turn lands |
+| P2 | S2–S5 mechanism scenes + ART-2/3/4/5/6 | the chain reads with sound off: pair struck → separated along the field band → collected at the contacts → loop closed. No gate, no bounce |
+| P3 | S6–S7 + waveforms | the 45.0 s turn lands, and the mismatch reads as two **supply shapes on one axis** — not a fitting that will not go in |
 | P4 | FNT-1/2 wired, all labels typeset | text passes the 84/44 px + safe-area checks |
 | P5 | MUS-1 + SFX pass, VO-1 conform to scene boundaries | runtime returns to exactly 2250 after conform |
 | P6 | Grain/halation/vignette finish, MIX-1 | acceptance criteria §10 of the brief checked one by one |

@@ -11,14 +11,14 @@
 | S1 | The Promise | 0.0 s | 7.0 s | 7.0 s | 0–210 | House + low sun |
 | S2 | The Semiconductor | 7.0 s | 16.0 s | 9.0 s | 210–480 | Silicon lattice |
 | S3 | Photons Arrive | 16.0 s | 27.0 s | 11.0 s | 480–810 | One absorbed photon |
-| S4 | One Way Only | 27.0 s | 36.0 s | 9.0 s | 810–1080 | Junction + terminals |
+| S4 | One Way Only | 27.0 s | 36.0 s | 9.0 s | 810–1080 | Cell cross-section: field band + contacts |
 | S5 | Direct Current | 36.0 s | 45.0 s | 9.0 s | 1080–1350 | Electron stream in wire |
-| S6 | The Mismatch | 45.0 s | 55.0 s | 10.0 s | 1350–1650 | Inverter box |
+| S6 | The Mismatch | 45.0 s | 55.0 s | 10.0 s | 1350–1650 | Two supply traces on one axis → inverter box |
 | S7 | DC becomes AC | 55.0 s | 63.0 s | 8.0 s | 1650–1890 | Waveform morph |
 | S8 | Lights On | 63.0 s | 75.0 s | 12.0 s | 1890–2250 | House at dusk |
 | | **Total** | | | **75.0 s** | **2250** | |
 
-**Transition budget.** All transitions are authored *inside* the scene that ends (a light sweep, a scale-through, a fade), so the eight sequence durations above sum directly to 2250 frames with no overlap arithmetic. If `TransitionSeries` is used at build time instead, every crossfade's overlap must be subtracted from the total — re-verify the 2250 frame sum before rendering.
+**Transition budget.** All transitions are authored *inside* the scene that ends (a light sweep, a scale-through, a fade), so the eight sequence durations above sum directly to 2250 frames with no overlap arithmetic. The one exception in feel — the S7→S8 dissolve — follows the same rule: it is 45 frames (1845–1890) rendered inside S7's tail, with S7 fading the incoming dusk window light up within its own sequence. If `TransitionSeries` is used at build time instead, every crossfade's overlap must be subtracted from the total — re-verify the 2250 frame sum before rendering.
 
 ---
 
@@ -47,7 +47,7 @@ Scale-through match cut: the panel's dark surface continues to blow past the cam
 ## S2 — The Semiconductor · 7.0–16.0 s (frames 210–480)
 
 **What viewers see**
-Extreme macro: an ordered crystalline lattice — silicon atoms as `#2E4257` nodes on `#46647F` bond lines, drawn flat with layered depth (three planes at different blur/contrast). The grid is quiet, cold, inert: nothing flows. Camera slides right along it like reading a page. Bottom-right inset at ~22 % frame width, appearing at 10.5 s: a four-step chain of tiny icons — sand grain → ingot block → thin wafer → blue cell — each stepping in on the narration.
+Extreme macro: an ordered crystalline lattice — silicon atoms as `#2E4257` nodes on `#46647F` bond lines, drawn flat with layered depth (three planes at different blur/contrast). The grid is quiet, cold, inert: nothing flows. Camera slides right along it like reading a page. Bottom-right inset at ~22 % frame width, appearing at 10.5 s: a four-step chain of tiny icons — sand grain → ingot block → thin wafer → blue cell — each stepping in on the narration. The scale is stated once on the way in: the last frames of the S1→S2 dive (7.0–7.3 s) graze a cell boundary — the thin light gap between two cells — so the lattice reads as *one cell of many inside a panel*, never as the whole panel.
 
 **Camera / animation**
 Lateral track right at a steady slow rate, with a gentle parallax offset between the three lattice planes (front 1.0×, mid 0.7×, back 0.45×). At 14.5 s a slight rack focus pulls the inset soft as the front lattice sharpens. Nodes have an almost invisible 0.5 % shimmer — the material is alive but dormant.
@@ -58,7 +58,7 @@ Lateral track right at a steady slow rate, with a gentle parallax offset between
 - Inset captions at 11.0 s: `sand → ingot → wafer → cell` (36 px — decorative scale only, permitted below the 44 px floor because it is not required information; confirm at review).
 
 **Narration**
-> "Each panel is a semiconductor — mostly silicon, refined from sand. It conducts only when light feeds it energy." (VO 7.3–15.6)
+> "Most panels hold silicon cells — a semiconductor refined from sand. They conduct only when light feeds them energy." (VO 7.3–15.6)
 
 **Sound**
 A soft granular texture — like a hand run along a stone edge — enters under the lattice. Delicate crystal chimes as nodes pass. The music gains a low heartbeat pulse from 10.0 s. The wafer step in the inset gets a dry paper "tick".
@@ -95,21 +95,26 @@ Match-cut on motion: the camera grabs the single first freed electron and follow
 ## S4 — One Way Only · 27.0–36.0 s (frames 810–1080)
 
 **What viewers see**
-Pull back to the full cell cross-section: a slim sandwich. Top treated layer tinted cool `#2A6F7B`, bottom layer warm `#7A4B2A`, separated by a bright thin **junction** line. Electrons arrive from below and are visibly sorted — they pass upward through the junction but are refused at the boundary going back (a two-frame "bounce and accept" valve gesture at the junction makes the diode legible without a word). Charge accumulates at the front face: a `+` and `−` pair fade in on either side of the sandwich. At 33.0 s a translucent ghost of a single AA battery slides in beside the cell, its own `+`/`−` terminals aligning with the cell's — the comparison is made spatially, not verbally.
+Pull back to the full cell cross-section: a slim sandwich. Top treated layer tinted cool `#2A6F7B`, bottom layer warm `#7A4B2A`, and where they meet, a **field band** — not a wall, a slope: a soft gradient roughly 40 px wide that brightens toward the front face and whose internal texture drifts in one direction only. Four beats, all wordless.
+
+1. **Generation (27.0–29.4).** Where the light absorbed in S3 landed, a cyan electron dot appears *together with* the pale gap it left behind — a `#FFD27A` outline of the same 7 px radius, unlabelled. Pairs are struck at several points near the band on an uneven rhythm. Light frees both halves at once; the film never shows an electron appearing alone.
+2. **Separation (29.4–32.2).** A pair that reaches the band is pulled apart along it — the dot carries on to the front face, the gap retreats to the back. Nothing is blocked and nothing bounces; the band only ever sends them one way. The "one direction only" read comes from the slope, not from a gate.
+3. **Collection (32.2–34.6).** The front contact grid (`ART-6`) gathers the arriving dots while the back contact gathers the gaps. Charge density rises at the front and thins at the back until the `+` and `−` glyphs fade in on either side of the sandwich and `VOLTAGE` lands at 32.6 s. At 33.0 s a translucent ghost of a single AA battery slides in beside the cell, its own `+`/`−` terminals aligning with the cell's — the comparison is made spatially, not verbally.
+4. **External circuit (34.6–36.0).** Once a path exists, the gathered dots leave through the front contact and the loop closes behind them at the back. Nothing inside the cell is used up — the brief's thesis drawn rather than said.
 
 **Camera / animation**
-Slow pull-back from macro to a diagram-wide view (≈ 35 % scale reduction across the scene), then hold. The two layers separate on the Z-plane by ~40 px at 28.0 s to state the structure. Charge density is expressed as electron dots thinning at the back and crowding at the front — a visible gradient, not a counter. The battery ghost fades in over 12 frames.
+Slow pull-back from macro to a diagram-wide view (≈ 35 % scale reduction across the scene), then hold. The two layers separate on the Z-plane by ~40 px at 28.0 s to state the structure, and the band lives inside that gap, so the structure and the mechanism are the same pixels. Charge density is expressed as electron dots thinning at the back and crowding at the front — a visible gradient, not a counter. The band's internal drift runs at a constant slow rate and never pulses. The battery ghost fades in over 12 frames.
 
 **On-screen text**
-- 28.8 s: `one direction only` — 44 px, beside the junction.
+- 28.8 s: `one direction only` — 44 px, beside the band.
 - 32.6 s: `VOLTAGE` — 48 px, centred between the two terminals, with a thin bracket connecting them.
-No other labels; the `+`/`−` glyphs are graphics, not text.
+No other labels; the `+`/`−` glyphs are graphics, not text. Deliberately **no** `FIELD`, `DIODE`, `JUNCTION` or `ELECTRON-HOLE PAIR` label — the mechanism is shown, never named. See [05-research-sources.md](./05-research-sources.md) §4.2.
 
 **Sound**
-A low electrical hum begins here and rises in pitch as charge accumulates — the audience hears pressure building. A soft valve "click" on each one-way pass. A muted click when the terminals appear (32.6 s) and a felt sub-thump when the battery ghost resolves. Strings enter the bed: first real harmonic motion in the film.
+A low electrical hum begins here and rises in pitch as charge accumulates — the audience hears pressure building. Each crossing of the band gets a **soft directional sweep** whose pitch and pan travel front-ward; there is no percussive gate. A muted click when the terminals appear (32.6 s) and a felt sub-thump when the battery ghost resolves. Strings enter the bed: first real harmonic motion in the film.
 
 **Transition into S5**
-The metal contact grid on the cell's front surface ignites from left to right beginning at 34.8 s, and the camera whips along a contact finger into the wire — a 10-frame directional blur across the boundary that carries us into S5.
+The metal contact grid on the cell's front surface ignites from left to right beginning at 34.8 s, and the camera whips along a contact finger into the wire — a 10-frame directional blur across the boundary that carries us into S5. Beat 3 and this move are one idea: the contacts are where the current leaves.
 
 ---
 
@@ -136,17 +141,25 @@ A steady hum with no modulation — the "voice" of DC — layered over a water-l
 ## S6 — The Mismatch · 45.0–55.0 s (frames 1350–1650)
 
 **What viewers see**
-Interior. Warm, lived-in, still frame-perfect: a kitchen wall with a socket, a fridge humming, a lamp, a router's blink. The camera moves *through* the room. At 46.5 s the flat cyan DC arrow from S5 glides in along the wall wiring and stops in front of the socket — and simply does not fit: a straight plug silhouette against a socket drawn for a reversing flow. Held for a full 1.2 s, dry and slightly funny, with no text explaining the joke. Then, at 51.0 s, focus racks out the window to the grey box on the wall exterior — the inverter, unlabelled, still a mystery. It's the only cool, industrial object in a warm scene.
+Interior. Warm, lived-in, still frame-perfect: a kitchen wall, a fridge humming, a lamp, a router's blink. No outlet face in close-up anywhere in the scene (brief D4 — region-neutral). The camera moves *through* the room, and the mismatch is stated electrically: two supply shapes on one axis.
+
+1. **46.0–49.5.** A thin horizontal axis with a marked zero line is drawn across the wall wiring. The flat cyan DC trace from S5 travels in along it and holds. Onto the same axis, same scale, same zero line, the supply the house is actually fed with strokes in: a wave swinging above and below zero in `#FFC96B`.
+2. **49.5–51.0.** Both traces sit there, mismatched, held a full 1.5 s — dry, slightly funny, with no text explaining the joke. The cyan line stays dead flat exactly where the amber wave crosses zero and turns back. The disagreement is one of *shape*, not of size, force or a fitting that will not go in.
+3. **51.0.** Focus racks out the window to the grey box on the wall exterior — the inverter, unlabelled, still a mystery. It's the only cool, industrial object in a warm scene.
+
+The electrons-shuffling-back-and-forth strip belongs to S7 alone; S6 shows curves only, so the two scenes never compete.
 
 **Camera / animation**
-Slow lateral dolly through the room at 3 %/s, then a rack focus (30-frame transition) from the socket to the box at 50.6–51.6 s. The misfit plug animates with a small "nudge, nudge, give up" three-beat — under 20 frames, played deadpan. Ambient micro-motion only: fridge glow pulse, router blink, dust in a light shaft.
+Slow lateral dolly through the room at 3 %/s, then a rack focus (30-frame transition) from the traces to the box at 50.6–51.6 s. Both traces are drawn on with a ~20-frame stroke and then held **absolutely still** — no bounce, no nudge, no three-beat business. Stillness is what lets the shapes be compared. Ambient micro-motion only: fridge glow pulse, router blink, dust in a light shaft.
 
 **On-screen text**
-- 46.9 s: `your home isn't wired for DC` — 44 px, lower-left.
-- 51.4 s: `INVERTER` — 48 px, small, anchored to the box with a 2 px leader line. Nothing else. No explanation of what it does.
+- 46.9 s: `from the panels: DC` — 44 px, lower-left, tied to the flat trace by a 2 px leader.
+- 50.0 s: `the house is fed: AC` — 44 px, same anchor; the first label fades out over 8 frames as this one fades in, so only one label group is ever up (brief §7).
+- 51.4 s: `INVERTER` — 48 px, small, anchored to the box with a 2 px leader line. Nothing else. No explanation of what it does, and no plug, socket or adapter anywhere in the scene.
+Both supply lines are worded as what the house is *fed with*, which is what [EIA] actually states — see [05-research-sources.md](./05-research-sources.md) §4.1.
 
 **Sound**
-Domestic room tone (fridge hum, a distant street) replaces the electrical texture entirely — deliberate airlessness after S5. A dull plastic "clunk" on the misfit. Music reduced to a single held note. The scene ends in near-silence, with one deep inhale of a riser starting at 54.4 s.
+Domestic room tone (fridge hum, a distant street) replaces the electrical texture entirely — deliberate airlessness after S5. The DC hum from S5 keeps running but sits audibly *out of place* against the room: a held detune, a fraction flat, that never resolves inside the scene. Music reduced to a single held note. The scene ends in near-silence, with one deep inhale of a riser starting at 54.4 s. The resolution of that detune is exactly what the inverter's switch-on buys us at 55.0.
 
 **Transition into S7**
 Cut on the inverter switching on: the box's LED lights at 55.0 and a white pulse washes the frame from the box outward in 6 frames. The music drop lands on the same frame.
@@ -165,13 +178,15 @@ Static and symmetrical on purpose — the only locked-off scene in the film, so 
 - 56.0 s: `DC` on the flat line, 48 px.
 - 58.4 s: `AC` on the sine, 48 px.
 - 60.6 s supporting line under the sine, 44 px: `alternating current`.
-Deliberately **no frequency, no Hz, no cycles-per-second figure** — see [05-research-sources.md](file:///C:/projects/youtube-generator/solar-explainer/production/05-research-sources.md) §4.
+Deliberately **no frequency, no Hz, no cycles-per-second figure** — see [05-research-sources.md](./05-research-sources.md) §4.
 
 **Sound**
 A rising "charge-up" tone that resolves into a clean mains-like hum whose amplitude visibly pulsates back and forth — the sound *is* the waveform. The percussion drops on 55.0 and the bed hits its fullest here. A warm bloom on the first crest.
 
 **Transition into S8**
-The amber wave flows out of the frame's right edge and becomes the light spilling out of the house's windows in S8 — a 15-frame dissolve (45 frames, 1.5 s) travelling with the light. This is the only true dissolve in the film; it should feel like relief after the hard cut at 45 s.
+The amber wave flows out of the frame's right edge and becomes the light spilling out of the house's windows in S8 — a **45-frame dissolve (1.5 s, frames 1845–1890)** travelling with the light. This is the only true dissolve in the film; it should feel like relief after the hard cut at 45 s.
+
+It is authored **entirely inside S7's own tail**: during frames 1845–1890, S7 fades its outgoing wave and lattice down while fading the incoming dusk window light up inside the same sequence, so S8 still starts at frame 1890 with its own content and the eight sequence durations continue to sum to exactly 2250 (see the transition budget note). Timing inside the dissolve: the `alternating current` label (60.6 s) fades out over 8 frames ending at 61.4 s, before the dissolve begins; the 12 % push-in runs straight through it, so the camera is still moving when the room appears.
 
 ---
 
@@ -189,19 +204,19 @@ Slow crane-back and rise from the cutaway to the wide dusk exterior over 63.0–
 
 **On-screen text**
 - 64.2 / 65.4 / 66.6 s: three 40 px zone tags appear and dissolve as each area lights: `fridge`, `lights`, `grid`. Small, transient, decorative-scale.
-- **No text over the closing line** (69.2–74.4) except, from 74.4 s, the optional end card — see brief decision D5.
-- If the end card is approved, it occupies 74.4–75.0 and the last frame must be a clean hold for YouTube's end-screen region.
+- **No text over the closing line** (69.2–74.4 s, frames 2076–2232) — and nothing after it either. Brief decision **D5 is recorded: no end card.** The film ends clean.
+- The last frame is the still dusk exterior (frame 2249). No card, no subscribe region, no wipe.
 
 **Narration**
-> "From there, it runs your fridge, your lights, the grid." (VO 63.2–67.7)
-> *(1.5 s beat — nothing)*
-> "No engine, no moving parts — just light, and somewhere electrons can go." (VO 69.2–74.4)
+> "From there, it runs your fridge, your lights, the grid." (VO 63.2–67.7 · frames 1896–2031)
+> *(1.5 s beat — nothing · frames 2031–2076)*
+> "No moving parts in the cell — just light, and somewhere electrons go." (VO 69.2–74.4 · frames 2076–2232)
 
 **Sound**
 House ambience returns: fridge compressor, a lamp's mechanical switch click on the word "lights", a dog somewhere, wind again from S1 — a deliberate callback. The music resolves to a warm sustained major chord at 69.2 and decays slowly under the last line, so the final word arrives with the mix nearly empty. A low resolving sub-tone ends with the fade.
 
 **Transition out**
-Fade to `#0A1118` over the last 18 frames (74.4–75.0). No hard-out, no music sting, no card wipe.
+Fade to `#0A1118` over the last 18 frames (74.4–75.0 s, **frames 2232–2250**). No hard-out, no music sting, no card wipe, no end card (D5).
 
 ---
 
@@ -209,6 +224,8 @@ Fade to `#0A1118` over the last 18 frames (74.4–75.0). No hard-out, no music s
 
 - **Same house, three states:** dawn wide (S1), interior (S6, S8), macro (S2–S5). The S1 and S8 exteriors must be the identical camera position flipped from golden hour to dusk — that rhyme is the ending.
 - **One electron design everywhere:** the `#4FD1E3` dot with trail appears in S3, S4, S5 and S7 and must be the same component with the same radius at every scale.
+- **The pair partner appears in S4 only:** the unlabelled amber gap left behind a freed electron (`ART-4`, same radius, `#FFD27A` outline) exists nowhere else in the film. It shows that light frees *both* halves of a pair, and the script never names it.
+- **Region-neutral house (brief D4, recorded):** no country-specific outlet face, meter, utility-pole furniture, roof tradition, plug shape or branding anywhere in S1, S6 or S8. Appliances are generic silhouettes.
 - **Colour argument:** warm (light) → cool (electrons/DC) → warm (AC/home). S7's cyan→amber shift is the pivot; do not introduce amber before it or cyan after S8's start.
 - **Label anchoring:** all lower-third labels share one anchor point (x ≥ 80 px from the left edge, baseline ≥ 100 px from the bottom) for the whole film.
-- **Frame-rate check:** every scene's `durationInFrames` must be integer-valued; boundaries 210 / 480 / 810 / 1080 / 1350 / 1650 / 1890 / 2250 sum to exactly 2250.
+- **Frame-rate check:** every scene's `durationInFrames` must be integer-valued; boundaries 210 / 480 / 810 / 1080 / 1350 / 1650 / 1890 / 2250 sum to exactly 2250. The marks that must stay frame-exact: the silence beat **2031–2076**, the S7→S8 dissolve **1845–1890** (both 45 frames), and the closing fade **2232–2250**.
