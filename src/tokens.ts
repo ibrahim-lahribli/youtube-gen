@@ -1,0 +1,105 @@
+// Shared design tokens (TOK-1 … TOK-7) from production/01-creative-brief.md §4
+// and production/04-asset-list.md §3. Independent of any scene implementation.
+
+import { Easing } from "remotion";
+
+// Re-exported so scenes import the timeline reference (TOK-8) from one place.
+// The values themselves live in timeline.ts — never duplicated here.
+export {
+  SCENES,
+  TOTAL_FRAMES,
+  FPS,
+  WIDTH,
+  HEIGHT,
+  BEAT,
+  S7_DISSOLVE,
+  CLOSING_FADE,
+  endFrame,
+  sceneRangeLabel,
+  secondsLabel,
+  validateTimeline,
+  type SceneSpec,
+} from "./timeline";
+
+// TOK-1 — palette. All light sources warm, all electricity cool.
+export const palette = {
+  ink: "#0A1118", // base background
+  deepBlue: "#101B26", // sky, shadow, room walls
+  siliconNode: "#2E4257", // lattice atoms
+  siliconEdge: "#46647F", // lattice bonds
+  sunCore: "#FFE9B8", // highlights, photon heads
+  photonAmber: "#FFD27A", // beams, flares
+  sunBodyFrom: "#FFB347", // sun gradient start
+  sunBodyTo: "#FF8C42", // sun gradient end (never flat)
+  electronCyan: "#4FD1E3", // the characters of the film
+  electronGlow: "#7FF3FF", // trails, blooms
+  frontLayer: "#2A6F7B", // top treated layer (internal name only, never on screen)
+  backLayer: "#7A4B2A", // bottom treated layer (internal name only, never on screen)
+  acAmber: "#FFC96B", // post-inverter current, window light
+  paperText: "#F4F1EA", // all on-screen type, used at paperOpacity (never pure white)
+} as const;
+
+// TOK-2 — typography. Font files arrive in P4 (local files under
+// public/fonts/, loaded with staticFile + @font-face); until then the
+// family names degrade to the system fallback — visibly, not silently.
+export const type = {
+  displayFamily: '"Newsreader", Georgia, serif',
+  labelFamily: '"IBM Plex Sans", Arial, sans-serif',
+  sizes: {
+    headline: 84, // main headline minimum at 1080p
+    supporting: 44, // supporting text floor
+    label: 48, // technical labels
+    decorative: 40, // decorative scale (S8 zone tags)
+    decorativeSmall: 36, // decorative scale (S2 inset captions)
+  },
+  labelTracking: "0.08em",
+  paperOpacity: 0.86,
+} as const;
+
+// TOK-4 — safe area at 1920×1080.
+export const safe = {
+  side: 80, // key text >= 80 px from left/right edges
+  topBottom: 100, // >= 100 px from top/bottom
+} as const;
+
+// TOK-3 — easing. No constant-speed movement, no default ease-in-out.
+export const ease = {
+  // Long ease-outs: slow in, quicker out.
+  outExpo: Easing.bezier(0.16, 1, 0.3, 1),
+  // For loops and ambient motion.
+  inOutSoft: Easing.bezier(0.45, 0.05, 0.35, 1),
+} as const;
+
+// TOK-7 — electron constants. Same component, same radius at every scale
+// (appears in S3, S4, S5, S7).
+export const electron = {
+  radius: 7, // px at 1080p
+  trailFrames: [12, 18] as const, // fading trail length
+  fill: palette.electronCyan,
+  glow: palette.electronGlow,
+} as const;
+
+// Photon constants (S3). Arrival is irregular — quantum, not a metronome.
+export const photon = {
+  head: palette.sunCore,
+  beam: palette.photonAmber,
+  arrivalGapSeconds: [0.35, 1.1] as const, // deliberate uneven rhythm
+} as const;
+
+// TOK-5 / TOK-6 — finish-pass values for later phases.
+export const grain = {
+  opacityRange: [0.03, 0.04] as const, // animated film grain over the whole film
+} as const;
+
+export const glow = {
+  // Halation and soft bloom on light sources only. No glow on text or wires.
+  warmSourcesOnly: true,
+} as const;
+
+// Motion rules from the brief, as machine-readable bounds.
+export const motion = {
+  cameraDriftPerSecond: 0.06, // <= 6 % of frame height per second
+  labelFadeInFrames: [8, 10] as const,
+  labelFadeOutFrames: 8,
+  focalContrastFloor: 0.6, // everything but the focal element at <= 60 % contrast
+} as const;
