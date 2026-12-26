@@ -1,6 +1,6 @@
 # 01 — Creative Brief
 
-**Status: creative direction approved in principle (2026-12-25).** Scientific, timing and decision corrections from that review are applied throughout the five documents; nothing is implemented in code yet.
+**Status: creative direction approved in principle (2026-12-25).** Scientific, timing and decision corrections from that review are applied throughout the five documents. A pass on **2026-12-26** refined the S3/S4 narration and science, re-drew the S4 field band as a static gradient, corrected the S7 percussion direction, checked the Remotion licence against the official Free-License terms, and clarified the AC-waveform and closing-line wording. A same-day **follow-up** grounded the S3 energy threshold in the textbook source, made the closing grid feed **conditional** ("can feed the grid" — 133 words), and pinned the licence note to **4.0.551** with the 5.0 headcount change flagged for any future upgrade. Nothing is implemented in code yet.
 
 ---
 
@@ -47,7 +47,7 @@ Three rules that produce most of that feel:
 
 1. **Every shot has a point of view.** The camera is a person leaning in, not a slideshow advancing.
 2. **Sound carries the transitions.** Cuts land on a beat of music or an effect, never on a dead frame.
-3. **Silence is a tool.** 16.5 s of the 75.0 s runtime carries no narration — **22.0 %**, itemised in the script's timing map. The film's one true silent beat is 1.5 s at 67.7–69.2 s (frames 2031–2076), immediately before the closing line, and the last line ends 0.6 s before the fade.
+3. **Silence is a tool.** 15.0 s of the 75.0 s runtime carries no narration — **20.0 %**, itemised in the script's timing map. That figure is *narration-free*, not literally silent: ambience and the music bed keep running under most of it. The film's one narration-free beat is 1.5 s at 67.7–69.2 s (frames 2031–2076) — no VO, but the house tone and the decaying chord carry on — immediately before the closing line, and the last line ends 0.6 s before the fade.
 
 ---
 
@@ -109,10 +109,10 @@ The turn at **45.0 s** is the spine of the film: Act II resolves and Act III ope
 
 ## 6. Sound direction
 
-- **One music bed, three states.** Sparse sustained low tone (S1) → adds a pulse as electrons appear (S2–S5) → drops to a single held note at 45.0 s → re-enters with percussion on the inverter switch-on (S7) → resolves to a warm major chord over the dusk house (S8), decaying into room tone.
+- **One music bed, three states.** Sparse sustained low tone (S1) → adds a pulse as electrons appear (S2–S5) → drops to a single held note at 45.0 s → **the percussion returns on the inverter switch-on at 55.0 s (S7)** → resolves to a warm major chord over the dusk house (S8), decaying into room tone.
 - **The current has a voice.** DC = steady low hum. AC = the same hum modulating back and forth. The audience should *hear* the difference at 55 s without being told.
 - **Signature effects:** photon reflection (dry metallic tick), absorption (warm thump + glass chime), electron release (short rising shimmer), the field band (soft **directional sweep** that pans and pitches front-ward with each crossing — deliberately not a percussive gate), lamp switch (real click, dry).
-- **Deliberate silence** 67.7–69.2 s in S8 (**frames 2031–2076**, exactly 1.5 s) — no narration, no percussion, just the house lighting up. The closing line then lands in an almost empty mix. *(This window was printed as 68.1–69.8 s in an earlier draft; 67.7–69.2 is the single agreed value across the script, the storyboard and the frame table.)*
+- **Narration-free beat** 67.7–69.2 s in S8 (**frames 2031–2076**, exactly 1.5 s) — no narration and no percussion, but not literally silent: the house ambience and the tail of the prior bed keep sounding under it as the house lights up. The closing line then lands in an almost empty mix. *(This window was printed as 68.1–69.8 s in an earlier draft; 67.7–69.2 is the single agreed value across the script, the storyboard and the frame table.)*
 - Target loudness for the finished master: −14 LUFS integrated, true peak ≤ −1 dBTP (YouTube normalisation).
 
 ---
@@ -151,7 +151,7 @@ Answered on review. The rationale column keeps the original recommendation so th
 | D5 | End card | **No end card — clean cinematic ending.** | The "last 0.8 s held for a subscribe/next-video card" option is withdrawn. Frames 2232–2250 belong to the fade, and the last frame is the held dusk wide. Asset list ART-17 is closed as withdrawn. |
 | D6 | Accuracy simplification | **Keep the battery analogy.** | It is EIA's own comparison ("a voltage potential similar to the negative and positive terminals of a battery"), so the S4 battery ghost and the line "voltage, like a battery" stay. |
 
-**Still open after this pass:** the final voice provider (D2), any audio source (D3), the font files (asset list §5), and the Remotion licence check before a commercial publish (asset list §1).
+**Still open after this pass:** the final voice provider (D2), any audio source (D3), and the font files (asset list §5). The Remotion licence is **no longer an open item** — a solo creator is covered by the **4.0.551** Free License for commercial video output, including a monetised YouTube publish (see asset list §1); no paid licence is required at this version. Re-check eligibility on any **5.0** upgrade, where contractors, freelancers and founders count toward a 4-person headcount.
 
 ---
 

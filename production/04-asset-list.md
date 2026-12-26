@@ -1,6 +1,6 @@
 # 04 — Asset List
 
-**Status: reviewed 2026-12-25.** Updated for the corrected S4/S6 visuals and the recorded decisions D1–D6. Nothing on this list has been installed, downloaded, purchased or recorded. Every item still marked **DECIDE** needs your call before work starts.
+**Status: reviewed 2026-12-25; corrections applied 2026-12-26 (+ follow-up).** Updated for the corrected S4 visual (a static field band with the pair separating), the S7 percussion direction, the illustrative AC waveform, a payoff reworded to a **conditional** grid feed (133 words), and the Remotion Free-Licence check **pinned to the 4.0.551 terms** with the 5.0 headcount change noted for any future upgrade. Nothing on this list has been installed, downloaded, purchased or recorded. Every item still marked **DECIDE** needs your call before work starts.
 
 ---
 
@@ -27,7 +27,7 @@
 
 Existing: Remotion `4.0.551`, React `19.3.1`, `@remotion/cli`, TypeScript `5.9.3`, `npm run lint` = `eslint src && tsc`.
 
-**Governance check (DECIDE):** Remotion requires a company licence above its free-tier team size. This is a commercial YouTube publish, so verify the current terms before shipping — the project README already links the licence.
+**Licence — checked against the official terms for the pinned version; no paid licence required for this project.** The installed **Remotion 4.0.551** runs under its **Free License** (version-pinned [LICENSE.md at tag v4.0.551](https://github.com/remotion-dev/remotion/blob/v4.0.551/LICENSE.md)). Under those 4.x terms the eligible groups are *"an individual"*, *"a for-profit organization with up to 3 employees"* and *"a non-profit or not-for-profit organization"*, and the allowed-use clause grants any eligible person the right *"to use the software non-commercially or commercially for the purpose of creating videos and images."* This film is made by a single individual for a monetised YouTube channel — squarely inside that grant — so **4.0.551**'s Free License covers the commercial publish and **no Company License is needed at this version**. **Scope this conclusion to 4.0.551; do not reuse it as a standing rule.** From **Remotion 5.0** the free-use cut-off is a **headcount of 4 or more**, and **contractors, freelancers and founders count toward that headcount** — so the 4.x "≤3 employees" wording is not a general test ([5.0 licence changes](https://www.remotion.dev/docs/license/5-0-changes)). No 5.0 upgrade is planned before publish; if one happens, re-check eligibility then. General terms: [remotion.dev/docs/license](https://www.remotion.dev/docs/license).
 
 ## 2. Candidate package additions — all optional, all need approval
 
@@ -66,10 +66,10 @@ No Elements library install is proposed — reusable components here are specifi
 | ART-2 | `SiliconLattice` (3 parallax planes of nodes+bonds) | S2, S3, S4 | High | Deterministic generation from a seed; shimmer ≤ 0.5 % |
 | ART-3 | `PhotonBeam` + `PhotonImpact` (reflect / transmit / absorb) | S3 | High | Three outcomes, one component, mode prop |
 | ART-4 | `Electron` + `ElectronTrail` | S3, S4, S5, S7 | Medium | TOK-7; the film's character. Also renders the unlabelled amber **pair partner** (hole glyph, same radius, `#FFD27A` outline) used only in S4 beat 1 — one component family, no new asset |
-| ART-5 | `CellCrossSection` (front layer, back layer, field band, contacts) | S4, S5 | High | The **directional field band** (beat 2), pair generation (beat 1) and the front-face collection gradient (beat 3) live here. A slope, not a gate: no bounce, no refusal, no valve gesture |
+| ART-5 | `CellCrossSection` (front layer, back layer, field band, contacts) | S4, S5 | High | The **static field-band gradient** (beat 2 — a fixed spatial slope that never moves, scrolls or flows), pair generation (beat 1) and the front-face collection gradient (beat 3) live here; beat 2 animates the electron and its gap apart toward **opposite faces** while the band itself stays put. A still slope, not a gate: no bounce, no refusal, no valve gesture, nothing flowing |
 | ART-6 | `ContactGrid` (grid-like front lines) | S4, S5 | Medium | Per DOE "grid-like lines on a solar cell" |
 | ART-7 | `WireFlow` + `ElectronShuffleStrip` | S5, S7 | Medium | The back-and-forth oscillator strip |
-| ART-8 | `WaveformDc` / `WaveformAc` (stroked SVG paths) + one shared zero axis | S5, S6, S7 | Medium | Sine must ease at crests. S6 draws **both** traces on the same axis for the supply comparison — reuse, not a new component. No frequency, no Hz, no time ticks |
+| ART-8 | `WaveformDc` / `WaveformAc` (stroked SVG paths) + one shared zero axis | S5, S6, S7 | Medium | Sine must ease at crests. S6 draws **both** traces on the same axis for the supply comparison — reuse, not a new component. No frequency, no Hz, no time ticks — the AC sine is an **illustrative** shape, not a frequency-accurate simulation |
 | ART-9 | `InverterBox` (+ LED) | S6, S7 | Low | Only cool object in warm scenes |
 | ART-10 | `RoomInterior` (appliance wall, fridge, lamp, router) | S6 | High | The DC/AC **shape-comparison overlay** lives here. No plug, socket or adapter geometry anywhere; any outlet face stays generic and out of focus (brief D4) |
 | ART-11 | `HouseCutaway` + `CircuitOverlay` (3 zones) | S8 | High | Zone illumination timings 64.2/65.4/66.6 |
@@ -95,9 +95,9 @@ No font is fetched until FNT-1/2 are approved. `@font-face` with `staticFile()` 
 
 | ID | Item | Spec | Status |
 |---|---|---|---|
-| VO-1 | Final narration, 128 words | 48 kHz / 24-bit WAV mono, dry, one stem per scene + full take, ≥3 takes for S1 and S8 | **OPEN — D2 recorded: no provider selected yet.** Human VO remains the intent for the master |
+| VO-1 | Final narration, 133 words | 48 kHz / 24-bit WAV mono, dry, one stem per scene + full take, ≥3 takes for S1 and S8 | **OPEN — D2 recorded: no provider selected yet.** Human VO remains the intent for the master |
 | VO-2 | Timing export | JSON/TextGrid word-level in/out points | required to conform scene boundaries |
-| VO-3 | Temp TTS read — **the planned path for the first preview (D2)** | placeholder at 2.19 w/s over the 128-word script | for layout and conform only; **must not reach a published export** |
+| VO-3 | Temp TTS read — **the planned path for the first preview (D2)** | placeholder at 2.22 w/s over the 133-word script | for layout and conform only; **must not reach a published export** |
 
 ## 7. Music & sound design
 
@@ -133,7 +133,7 @@ No font is fetched until FNT-1/2 are approved. `@font-face` with `staticFile()` 
 |---|---|---|
 | P0 | CFG-1…CFG-5, TOK-1…TOK-8, empty scene shells | Studio opens, 2250-frame timeline visible, correct 1080p |
 | P1 | S1 + S8 exteriors, VO-3 temp read placed | the dawn/dusk rhyme reads on first preview |
-| P2 | S2–S5 mechanism scenes + ART-2/3/4/5/6 | the chain reads with sound off: pair struck → separated along the field band → collected at the contacts → loop closed. No gate, no bounce |
+| P2 | S2–S5 mechanism scenes + ART-2/3/4/5/6 | the chain reads with sound off: pair struck → the two halves pulled apart to opposite faces by the static band → collected at the contacts → loop closed. No gate, no bounce, no moving band |
 | P3 | S6–S7 + waveforms | the 45.0 s turn lands, and the mismatch reads as two **supply shapes on one axis** — not a fitting that will not go in |
 | P4 | FNT-1/2 wired, all labels typeset | text passes the 84/44 px + safe-area checks |
 | P5 | MUS-1 + SFX pass, VO-1 conform to scene boundaries | runtime returns to exactly 2250 after conform |

@@ -2,7 +2,7 @@
 
 **Status: DRAFT — for review.** Not approved, not recorded, not implemented.
 
-Title: *How Does Sunlight Become Electricity?* · Runtime 75.00 s · **128 spoken words**
+Title: *How Does Sunlight Become Electricity?* · Runtime 75.00 s · **133 spoken words**
 
 ---
 
@@ -12,9 +12,9 @@ Title: *How Does Sunlight Become Electricity?* · Runtime 75.00 s · **128 spoke
 >
 > Most panels hold silicon cells — a semiconductor refined from sand. They conduct only when light feeds them energy.
 >
-> Light arrives as photons. Some bounce off, some pass through. Only the absorbed ones free electrons.
+> Light arrives as photons. Some bounce off, some pass through. Only absorbed photons with enough energy free electrons.
 >
-> Inside, the cell pushes electrons one way. They gather out front — voltage, like a battery.
+> Inside, the cell pulls the freed charges apart. Electrons gather out front — voltage, like a battery.
 >
 > Wire it into a circuit and electrons stream out, one direction. That's direct current — DC.
 >
@@ -22,7 +22,7 @@ Title: *How Does Sunlight Become Electricity?* · Runtime 75.00 s · **128 spoke
 >
 > So the inverter turns it into AC — the current your walls are wired for.
 >
-> From there, it runs your fridge, your lights, the grid.
+> From there, it runs your fridge, your lights, can feed the grid.
 >
 > *(pause)*
 >
@@ -44,11 +44,11 @@ Notation: `/` short pause · `//` long pause · **bold** = stressed word · `~` 
 
 **S3 — PHOTONS**
 
-> Light arrives as **photons**. / Some bounce **off**, / some pass **through**. / Only the **absorbed** ones / free **electrons**.
+> Light arrives as **photons**. / Some bounce **off**, / some pass **through**. / Only **absorbed** photons / with **enough** energy / free **electrons**.
 
 **S4 — ONE WAY**
 
-> Inside, the cell pushes electrons **one** way. / They gather out **front** / — voltage, / like a **battery**.
+> Inside, the cell pulls the freed **charges** apart. / Electrons gather out **front** / — voltage, / like a **battery**.
 
 **S5 — DIRECT CURRENT**
 
@@ -64,44 +64,44 @@ Notation: `/` short pause · `//` long pause · **bold** = stressed word · `~` 
 
 **S8 — PAYOFF + CLOSE**
 
-> From there, it runs your **fridge**, / your **lights**, / the **grid**. //
+> From there, it runs your **fridge**, / your **lights**, / **can feed** the **grid**. //
 > No **moving parts** / in the **cell** / — just **light**, / and somewhere electrons **go**.
 
 ---
 
 ## 3. Timing map
 
-Speech rate assumption: 2.2 words/second ≈ 131 wpm. All timecodes are absolute from 0. Frame column = seconds × 30; every value is an integer.
+Speech rate assumption: 2.2 words/second ≈ 132 wpm. All timecodes are absolute from 0. Frame column = seconds × 30; every value is an integer.
 
 | Line | Scene | Words | VO in → out | Frames | Speech | Rate | Gap after VO |
 |---|---|---|---|---|---|---|---|
 | Hook | S1 0.0–7.0 | 12 | 0.5 → 5.9 | 15 → 177 | 5.4 s | 2.22 | 1.4 s |
 | Semiconductor | S2 7.0–16.0 | 18 | 7.3 → 15.6 | 219 → 468 | 8.3 s | 2.17 | 0.8 s |
-| Photons | S3 16.0–27.0 | 16 | 16.4 → 23.9 | 492 → 717 | 7.5 s | 2.13 | 3.5 s |
-| One way | S4 27.0–36.0 | 15 | 27.4 → 34.3 | 822 → 1029 | 6.9 s | 2.17 | 2.1 s |
+| Photons | S3 16.0–27.0 | 18 | 16.4 → 24.9 | 492 → 747 | 8.5 s | 2.12 | 2.5 s |
+| One way | S4 27.0–36.0 | 16 | 27.4 → 34.8 | 822 → 1044 | 7.4 s | 2.16 | 1.6 s |
 | DC | S5 36.0–45.0 | 15 | 36.4 → 43.4 | 1092 → 1302 | 7.0 s | 2.14 | 1.6 s |
 | The turn | S6 45.0–55.0 | 16 | 45.0 → 52.3 | 1350 → 1569 | 7.3 s | 2.19 | 2.9 s |
 | Inverter | S7 55.0–63.0 | 14 | 55.2 → 61.6 | 1656 → 1848 | 6.4 s | 2.19 | 1.6 s |
-| Payoff | S8 63.0–75.0 | 10 | 63.2 → 67.7 | 1896 → 2031 | 4.5 s | 2.22 | **1.5 s — the beat** |
-| *Beat (no VO)* | S8 | 0 | 67.7 → 69.2 | 2031 → 2076 | 1.5 s | — | house lights up · counted above |
+| Payoff | S8 63.0–75.0 | 12 | 63.2 → 67.7 | 1896 → 2031 | 4.5 s | 2.67 | **1.5 s — the beat** |
+| *Beat (no VO)* | S8 | 0 | 67.7 → 69.2 | 2031 → 2076 | 1.5 s | — | narration-free · house lights up · counted above |
 | Close | S8 63.0–75.0 | 12 | 69.2 → 74.4 | 2076 → 2232 | 5.2 s | 2.31 | 0.6 s (to end) |
-| **Total** | | **128** | | | **58.5 s** | **2.19 avg** | **16.5 s (22.0 %)** |
+| **Total** | | **133** | | | **60.0 s** | **2.22 avg** | **15.0 s (20.0 %)** |
 
-**Silence accounting.** "Gap after VO" = this line's out-point to the next line's in-point. Those gaps sum to 16.0 s; with the 0.5 s pre-roll before the Hook they total **16.5 s**. Grouped by scene instead (scene duration − speech inside it), the same 16.5 s is:
+**Silence accounting.** "Gap after VO" = this line's out-point to the next line's in-point. Those gaps sum to 14.5 s; with the 0.5 s pre-roll before the Hook they total **15.0 s**. Grouped by scene instead (scene duration − speech inside it), the same 15.0 s is:
 
 | Scene | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | Total |
 |---|---|---|---|---|---|---|---|---|---|
-| Silent | 1.6 | 0.7 | 3.5 | 2.1 | 2.0 | 2.7 | 1.6 | 2.3 | **16.5 s** |
+| Silent | 1.6 | 0.7 | 2.5 | 1.6 | 2.0 | 2.7 | 1.6 | 2.3 | **15.0 s** |
 
-S8's 2.3 s = 0.2 s lead + 1.5 s beat + 0.6 s tail. 16.5 / 75.0 = **22.0 %**, which is the figure the brief quotes. An earlier draft of this table mixed the two conventions in one column and summed to 14.4 s against its own 16.5 s total; the wide column is now the gap-to-next-line definition only.
+S8's 2.3 s = 0.2 s lead + 1.5 s beat + 0.6 s tail. 15.0 / 75.0 = **20.0 %**, which is the figure the brief quotes. The narration-free total moved from 16.5 s to 15.0 s on the 2026-12-26 pass because the lines gained words (128→133 spoken words, +1.5 s of speech) inside unchanged scene boundaries — no scene start moved. The follow-up that made the grid clause conditional ("can feed the grid", payoff 11→12 words) added **no** speech time: the payoff keeps its fixed 63.2→67.7 s window and absorbs the extra word at 2.67 w/s, so total speech stays 60.0 s and the narration-free total stays 15.0 s. An earlier draft had mixed the two counting conventions in one column; the wide column is the gap-to-next-line definition only, and the per-scene table above reconciles to the same 15.0 s.
 
 Notes for the edit:
 
 - "But" in S6 must land **on** the cut at 45.0, not after it. This is the film's hinge.
-- The 1.5 s beat at 67.7–69.2 s (**frames 2031–2076**) is intentional and must not be filled. This is the one agreed value across all five documents; the brief previously printed 68.1–69.8 s, which is 1.7 s and not frame-exact.
+- The 1.5 s beat at 67.7–69.2 s (**frames 2031–2076**) is intentional and must not be filled with VO; it is **narration-free, not literally silent** — the house tone and the decaying chord carry under it. This is the one agreed value across all five documents; the brief previously printed 68.1–69.8 s, which is 1.7 s and not frame-exact.
 - The final word ("go") ends at 74.4 (frame 2232), leaving 0.6 s of picture before the fade, which runs over frames 2232–2250.
 - **Conform rule:** the recorded VO is the spine. After the read, scene boundaries shift to the actual in/out points, keeping scene 1 at ≥ 6.5 s and the total at exactly 2250 frames.
-- **Counting convention:** 128 is the count of spoken words. A whitespace-split counter returns 133 because the five spaced em-dashes are read as tokens; the dashes are pauses, not words. Verified with a one-off script over §1.
+- **Counting convention:** 133 is the count of spoken words. A whitespace-split counter returns 138 because the five spaced em-dashes are read as tokens; the dashes are pauses, not words. Verified with a one-off script over §1.
 
 ---
 
@@ -115,15 +115,15 @@ Every line's factual basis is recorded in [05-research-sources.md](./05-research
 | "Most panels hold silicon cells" | [EIA] | EIA: "PV cells are electrically connected in a packaged, weather-tight PV *panel* (sometimes called a *module*)"; "The PV cell is the basic building block of a PV system." A panel **contains** interconnected cells — it is not itself the semiconductor. |
 | "a semiconductor refined from sand" | [DOE][EIA] | EIA: "A PV cell is made of semiconductor material." DOE: the main semiconductor is silicon, "found in sand… needs to be refined in a chemical process". ~95 % of panels use crystalline silicon, so "Most panels" rather than "every". |
 | "They conduct only when light feeds them energy" | [DOE] | Near-verbatim: "conducts electricity only when energy is provided—by sunlight, in this case". The plural subject is now the cells, which is what the source describes. |
-| "Some bounce off, some pass through. Only the absorbed ones free electrons" | [EIA] | Near-verbatim: photons "will reflect off the cell, pass through the cell, or be absorbed… Only the photons that are absorbed provide energy". |
-| "the cell pushes electrons one way" | [DOE][PV] | DOE: wafer "processed on both sides to separate the electrical charges and form a diode, a device that allows current to flow in only one direction". PVCDROM names the mechanism behind that separation: "The carriers are separated by the action of the electric field existing at the *p-n* junction." EIA: surface treatment makes the front "more receptive… so that the electrons naturally migrate to the surface". |
-| *(S4 visual, not spoken)* absorbed light frees a pair; the cell's built-in field pulls them apart | [PV] | PVCDROM: "the absorption of incident photons to create electron-hole pairs"; carriers "are separated by the action of the electric field existing at the *p-n* junction" and "flow through the external circuit". Drawn as a one-way slope, never as a gate. The vocabulary stays out of VO and labels. |
+| "Some bounce off, some pass through. Only absorbed photons with enough energy free electrons" | [EIA][PV] | Near-verbatim for the three fates and for "Only the photons that are absorbed provide energy" [EIA]. The **sufficient-energy** condition is now cited **directly** to [PV]: electron-hole pairs form "provided that the incident photon has an energy greater than that of the band gap"; [EIA]'s "varying amounts of energy…" and "absorbs enough sunlight (solar energy), electrons are dislodged" corroborate. The word "band gap" stays out of VO (see [05-research-sources.md](./05-research-sources.md) §4.2). |
+| "the cell pulls the freed charges apart" | [DOE][PV] | DOE: wafer "processed on both sides to separate the electrical charges and form a diode, a device that allows current to flow in only one direction". PVCDROM names what does the separating: "The carriers are separated by the action of the electric field existing at the *p-n* junction" — a static field, so the line describes **separation**, not a push through a gate. EIA: surface treatment makes the front "more receptive… so that the electrons naturally migrate to the surface". |
+| *(S4 visual, not spoken)* absorbed light frees a pair; the cell's built-in field separates the two halves | [PV] | PVCDROM: "the absorption of incident photons to create electron-hole pairs"; carriers "are separated by the action of the electric field existing at the *p-n* junction" and "flow through the external circuit". Drawn as a **static gradient band** that never moves or flows; only the electron and its gap animate, in **opposite directions** toward the two faces. Never a gate, valve, or slope something slides down. The vocabulary stays out of VO and labels. |
 | "They gather out front — voltage, like a battery" | [EIA] | EIA: charge imbalance between front and back surfaces "creates a voltage potential similar to the negative and positive terminals of a battery". Analogy is the source's own. |
 | "electrons stream out, one direction. That's direct current — DC" | [EIA][DOE] | EIA: conductors + external circuit → "electricity flows through the circuit"; "PV cells generate direct current (DC) electricity". |
 | "your home doesn't run on DC. Neither does the grid. They want current that reverses" | [EIA] | Deliberately worded as what the home is *not run on*, not a physical impossibility — EIA notes DC *can* charge batteries and run DC devices. The absolute claim was rejected on purpose. |
 | "the inverter turns it into AC" | [DOE][EIA] | Both state this directly. |
 | "the current your walls are wired for" | [DOE] | DOE: AC "flows into the electric grid and, eventually, connects to the circuit that is your home's electrical system". |
-| "runs your fridge, your lights, the grid" | [DOE][EIA] | Home circuits + grid supply are both sourced. |
+| "runs your fridge, your lights, can feed the grid" | [DOE][EIA] | Home circuits [DOE] + grid supply [EIA] "supply electric power grids". Now **conditional**: "can feed the grid" reflects that export happens with surplus on a grid-connected system, not for every installation (F20 consumption / F21 export, §4.3). |
 | "no moving parts in the cell" | [EIA] | EIA: "A photovoltaic (PV) cell… is a **nonmechanical device**". Scoped to the cell, which is the subject of that sentence — it is *not* a claim that inverters, mounts and tracking systems have no moving parts. Still a paraphrase: the words "moving parts" appear in neither source. |
 | "just light, and somewhere electrons go" | [DOE] | Summarises the extraction chain: semiconductor → contacts → inverter → circuit. |
 
@@ -167,4 +167,4 @@ Every line's factual basis is recorded in [05-research-sources.md](./05-research
 - Always "DC" and "AC" after first full naming in S5 and S7. AC is introduced as what the house is **fed with** (supply), not as a shape an object fails to match.
 - "the cell" (singular) for the mechanism, "the roof / this house" for the human scale. Never switch mid-scene.
 - **"No moving parts" is always attached to the cell** — in narration, labels and any future description text. An installation has an inverter and sometimes tracking or cooling; the cell does not move.
-- **Never spoken and never labelled:** "electron-hole pair", "p-n junction", "diode", "electric field", "bandgap", "doping", "depletion region". S4 draws the separation as a one-way slope; naming the field would be vocabulary the brief rules out and no source in the film needs.
+- **Never spoken and never labelled:** "electron-hole pair", "p-n junction", "diode", "electric field", "bandgap", "doping", "depletion region". S4 draws the built-in field as a **static gradient band** and animates the freed pair apart toward opposite faces; naming the field would be vocabulary the brief rules out and no source in the film needs.
