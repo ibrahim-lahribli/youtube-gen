@@ -14,6 +14,9 @@ export {
   BEAT,
   S7_DISSOLVE,
   CLOSING_FADE,
+  S1_MOTION,
+  S8_ZONES,
+  sceneLocal,
   endFrame,
   sceneRangeLabel,
   secondsLabel,
@@ -36,6 +39,7 @@ export const palette = {
   frontLayer: "#2A6F7B", // top treated layer (internal name only, never on screen)
   backLayer: "#7A4B2A", // bottom treated layer (internal name only, never on screen)
   acAmber: "#FFC96B", // post-inverter current, window light
+  windowLight: "#FFD9A0", // S8 dusk window glow (storyboard S8)
   paperText: "#F4F1EA", // all on-screen type, used at paperOpacity (never pure white)
 } as const;
 
@@ -68,6 +72,8 @@ export const ease = {
   outExpo: Easing.bezier(0.16, 1, 0.3, 1),
   // For loops and ambient motion.
   inOutSoft: Easing.bezier(0.45, 0.05, 0.35, 1),
+  // Ease-in for the S1 dive acceleration (storyboard S1: "from 5.4 s the push accelerates").
+  pushIn: Easing.bezier(0.7, 0, 0.84, 0),
 } as const;
 
 // TOK-7 — electron constants. Same component, same radius at every scale

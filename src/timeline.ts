@@ -44,6 +44,25 @@ export const BEAT = { from: 2031, durationInFrames: 45 } as const; // narration-
 export const S7_DISSOLVE = { from: 1845, durationInFrames: 45 } as const; // S7→S8 dissolve, authored inside S7's tail
 export const CLOSING_FADE = { from: 2232, durationInFrames: 18 } as const; // fade to ink 2232–2250
 
+// P1 scene-internal beats (storyboard S1 camera + S8 zone schedule).
+// All values are ABSOLUTE frames; scenes convert with sceneLocal().
+export const S1_MOTION = {
+  diveFrom: 162, // 5.4 s: the push accelerates toward one panel cell
+  flare: 177, // 5.9 s: light flare across the panel face; headline lands here
+  headlineFade: 10, // frames
+} as const;
+export const S8_ZONES = {
+  fridge: 1926, // 64.2 s
+  lamp: 1962, // 65.4 s
+  grid: 1998, // 66.6 s
+  zoneFade: 12, // frames per zone illumination fade
+  craneTo: 2070, // 69.0 s: crane-back settles into the locked dusk wide
+  stage2From: 2076, // 69.2 s: cutaway overlay fully gone; closing line begins
+} as const;
+
+export const sceneLocal = (scene: SceneSpec, absoluteFrame: number): number =>
+  absoluteFrame - scene.from;
+
 export const endFrame = (scene: SceneSpec): number => scene.from + scene.durationInFrames;
 
 export const secondsLabel = (frame: number): string =>
@@ -78,6 +97,27 @@ export const validateTimeline = (): void => {
   for (const mark of [BEAT, S7_DISSOLVE, CLOSING_FADE]) {
     if (mark.from < 0 || mark.from + mark.durationInFrames > TOTAL_FRAMES) {
       errors.push(`frame mark ${mark.from}+${mark.durationInFrames} falls outside the timeline`);
+    }
+  }
+  const inside = (scene: SceneSpec, frame: number): boolean =>
+    frame >= scene.from && frame < endFrame(scene);
+  const s1 = SCENES[0];
+  const s8 = SCENES[7];
+  for (const frame of [S1_MOTION.diveFrom, S1_MOTION.flare]) {
+    if (!inside(s1, frame)) {
+      errors.push(`S1 beat frame ${frame} falls outside S1 (${s1.from}–${endFrame(s1)})`);
+    }
+  }
+  for (const frame of [
+    S8_ZONES.fridge,
+    S8_ZONES.lamp,
+    S8_ZONES.grid,
+    S8_ZONES.fridge + S8_ZONES.zoneFade,
+    S8_ZONES.craneTo,
+    S8_ZONES.stage2From,
+  ]) {
+    if (!inside(s8, frame)) {
+      errors.push(`S8 beat frame ${frame} falls outside S8 (${s8.from}–${endFrame(s8)})`);
     }
   }
   if (errors.length > 0) {
