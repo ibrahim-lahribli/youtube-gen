@@ -72,23 +72,14 @@ const buildCells = (): PanelCell[] => {
 
 export const PANEL_CELLS = buildCells();
 
-// The cell the S1 dive resolves into (middle of the array, front row).
+// The cell the S1 dive resolves into (array middle, eave-side row).
 export const FOCUS_CELL = PANEL_CELLS[5];
 
-// Camera push-in target: centre of the panel array, as viewBox percentages.
-const centroid = (pts: readonly Pt[]): Pt => [
-  pts.reduce((s, p) => s + p[0], 0) / pts.length,
-  pts.reduce((s, p) => s + p[1], 0) / pts.length,
-];
-const panelCentroid = centroid([
-  PANEL_PLANE.ridgeFront,
-  PANEL_PLANE.ridgeBack,
-  PANEL_PLANE.eaveFront,
-  PANEL_PLANE.eaveBack,
-]);
+// Camera push-in target: the dive resolves into FOCUS_CELL, so the rig
+// origin is that cell's centre as viewBox percentages.
 export const CAMERA_TARGETS = {
   panels: {
-    origin: `${((panelCentroid[0] / VIEWBOX.w) * 100).toFixed(1)}% ${((panelCentroid[1] / VIEWBOX.h) * 100).toFixed(1)}%`,
+    origin: `${((FOCUS_CELL.cx / VIEWBOX.w) * 100).toFixed(1)}% ${((FOCUS_CELL.cy / VIEWBOX.h) * 100).toFixed(1)}%`,
   },
   facade: {
     origin: "78.4% 65.8%",
