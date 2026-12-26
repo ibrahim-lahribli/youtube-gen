@@ -11,6 +11,7 @@ import {
   PANEL_ARRAY_POLY,
   PANEL_CELLS,
   PANEL_PLANE,
+  SUBSTATION,
   SUN_ORIGIN,
   UTILITY_POLE,
   VIEWBOX,
@@ -181,11 +182,14 @@ export const HouseExterior: React.FC<{ readonly timeOfDay: "golden" | "dusk" }> 
         fill="url(#ground)"
       />
 
-      {/* distant utility pole — region-neutral silhouette */}
+      {/* distant utility pole + substation — region-neutral silhouettes */}
       <g fill={palette.ink} opacity={golden ? 0.75 : 1}>
         <path d={UTILITY_POLE.shaft} />
         {UTILITY_POLE.crossArms.map((arm, i) => (
           <path key={`arm-${i}`} d={arm} />
+        ))}
+        {SUBSTATION.shapes.map((shape, i) => (
+          <path key={`sub-${i}`} d={shape} />
         ))}
       </g>
       {!golden ? (

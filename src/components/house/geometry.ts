@@ -106,6 +106,18 @@ export const UTILITY_POLE = {
   ],
 } as const;
 
+// ART-12 GridLineOut terminus: a restrained distant substation silhouette
+// beyond the pole — gantry, two plain boxes, no branding, no wiring detail.
+export const SUBSTATION = {
+  shapes: [
+    "M 176 698 L 184 698 L 184 798 L 176 798 Z",
+    "M 288 698 L 296 698 L 296 798 L 288 798 Z",
+    "M 168 692 L 304 692 L 304 700 L 168 700 Z",
+    "M 196 738 L 240 738 L 240 798 L 196 798 Z",
+    "M 252 754 L 282 754 L 282 798 L 252 798 Z",
+  ],
+} as const;
+
 // ART-11 cutaway: rooms, appliance glyphs, zones and the surplus path.
 export const CUTAWAY = {
   rooms: [
