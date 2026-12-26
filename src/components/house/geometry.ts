@@ -117,13 +117,17 @@ export const CUTAWAY = {
   ],
   fridge: { x: 1200, y: 656, w: 58, h: 124 },
   lamp: { cx: 1458, cy: 692, r: 20 },
-  // House exit → along the property line → up the distant pole.
-  gridPath: "M 1542 760 L 1610 760 L 1610 838 L 360 838 L 360 704",
-  gridPathLength: 1530,
+  // One thin open service drop: house wall → along the dusk wire span →
+  // distant pole crossarm. Drawn from the house end so the visible part
+  // appears first while the pole enters the frame as the crane settles.
+  // Shares the exterior wire's exact curve (control 700 700) so the schematic
+  // and the physical wire coincide during the 2064–2076 peel.
+  gridPath: "M 1150 700 L 1030 690 Q 700 700 366 636",
+  gridPathLength: 795,
   tags: {
     kitchen: { x: 1188, y: 610 },
     living: { x: 1394, y: 610 },
-    grid: { x: 760, y: 872 },
+    grid: { x: 664, y: 664 },
   },
 } as const;
 
