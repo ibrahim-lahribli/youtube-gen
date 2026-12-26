@@ -22,3 +22,7 @@ Thumbs.db
 # Scratch verification artifacts (proof scripts, temp screenshots)
 production/scratch/
 production/tmp/
+
+# Review scratch: rendered stills and browser captures (evidence, not branch content)
+.review/
+.playwright-mcp/
