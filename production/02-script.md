@@ -87,11 +87,11 @@ Speech rate assumption: 2.2 words/second ≈ 132 wpm. All timecodes are absolute
 | Close | S8 63.0–75.0 | 12 | 69.2 → 74.4 | 2076 → 2232 | 5.2 s | 2.31 | 0.6 s (to end) |
 | **Total** | | **133** | | | **60.0 s** | **2.22 avg** | **15.0 s (20.0 %)** |
 
-**Silence accounting.** "Gap after VO" = this line's out-point to the next line's in-point. Those gaps sum to 14.5 s; with the 0.5 s pre-roll before the Hook they total **15.0 s**. Grouped by scene instead (scene duration − speech inside it), the same 15.0 s is:
+**Narration-free accounting.** "Gap after VO" = this line's out-point to the next line's in-point. Those gaps sum to 14.5 s; with the 0.5 s pre-roll before the Hook they total **15.0 s**. Grouped by scene instead (scene duration − speech inside it), the same 15.0 s is:
 
 | Scene | S1 | S2 | S3 | S4 | S5 | S6 | S7 | S8 | Total |
 |---|---|---|---|---|---|---|---|---|---|
-| Silent | 1.6 | 0.7 | 2.5 | 1.6 | 2.0 | 2.7 | 1.6 | 2.3 | **15.0 s** |
+| No VO | 1.6 | 0.7 | 2.5 | 1.6 | 2.0 | 2.7 | 1.6 | 2.3 | **15.0 s** |
 
 S8's 2.3 s = 0.2 s lead + 1.5 s beat + 0.6 s tail. 15.0 / 75.0 = **20.0 %**, which is the figure the brief quotes. The narration-free total moved from 16.5 s to 15.0 s on the 2026-12-26 pass because the lines gained words (128→133 spoken words, +1.5 s of speech) inside unchanged scene boundaries — no scene start moved. The follow-up that made the grid clause conditional ("can feed the grid", payoff 11→12 words) added **no** speech time: the payoff keeps its fixed 63.2→67.7 s window and absorbs the extra word at 2.67 w/s, so total speech stays 60.0 s and the narration-free total stays 15.0 s. An earlier draft had mixed the two counting conventions in one column; the wide column is the gap-to-next-line definition only, and the per-scene table above reconciles to the same 15.0 s.
 
@@ -99,7 +99,7 @@ Notes for the edit:
 
 - "But" in S6 must land **on** the cut at 45.0, not after it. This is the film's hinge.
 - The 1.5 s beat at 67.7–69.2 s (**frames 2031–2076**) is intentional and must not be filled with VO; it is **narration-free, not literally silent** — the house tone and the decaying chord carry under it. This is the one agreed value across all five documents; the brief previously printed 68.1–69.8 s, which is 1.7 s and not frame-exact.
-- The final word ("go") ends at 74.4 (frame 2232), leaving 0.6 s of picture before the fade, which runs over frames 2232–2250.
+- The final word ("go") ends at 74.4 (frame 2232), exactly as the fade begins; the fade then runs for the remaining 0.6 s, over frames 2232–2250.
 - **Conform rule:** the recorded VO is the spine. After the read, scene boundaries shift to the actual in/out points, keeping scene 1 at ≥ 6.5 s and the total at exactly 2250 frames.
 - **Counting convention:** 133 is the count of spoken words. A whitespace-split counter returns 138 because the five spaced em-dashes are read as tokens; the dashes are pauses, not words. Verified with a one-off script over §1.
 

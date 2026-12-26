@@ -47,7 +47,7 @@ Three rules that produce most of that feel:
 
 1. **Every shot has a point of view.** The camera is a person leaning in, not a slideshow advancing.
 2. **Sound carries the transitions.** Cuts land on a beat of music or an effect, never on a dead frame.
-3. **Silence is a tool.** 15.0 s of the 75.0 s runtime carries no narration — **20.0 %**, itemised in the script's timing map. That figure is *narration-free*, not literally silent: ambience and the music bed keep running under most of it. The film's one narration-free beat is 1.5 s at 67.7–69.2 s (frames 2031–2076) — no VO, but the house tone and the decaying chord carry on — immediately before the closing line, and the last line ends 0.6 s before the fade.
+3. **Silence is a tool.** 15.0 s of the 75.0 s runtime carries no narration — **20.0 %**, itemised in the script's timing map. That figure is *narration-free*, not literally silent: ambience and the music bed keep running under most of it. The film's one narration-free beat is 1.5 s at 67.7–69.2 s (frames 2031–2076) — no VO, but the house tone and the decaying chord carry on — immediately before the closing line, and the last line ends as the fade begins, which then runs for the final 0.6 s (frames 2232–2250).
 
 ---
 
