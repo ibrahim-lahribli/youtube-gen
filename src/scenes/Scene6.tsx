@@ -92,13 +92,16 @@ const S6Stage: React.FC = () => {
         />
       </div>
       {/* labels: screen-anchored, leaders welded to the moving diagram */}
+      {/* labels: screen-anchored, leaders welded to the moving diagram.
+          DC finishes its 8-frame fade-out exactly at the 50.0 s crossfade
+          frame, then AC fades in — only one label group is ever visible. */}
       <DiagramText
         text="from the panels: DC"
         from={L(S6_BEATS.labelDc)}
         x={safe.side}
         y={866}
         size={type.sizes.supporting}
-        fadeOutFrom={L(S6_BEATS.labelCrossfade)}
+        fadeOutFrom={L(S6_BEATS.labelCrossfade - S6_BEATS.labelFadeOut)}
         fadeOutFrames={S6_BEATS.labelFadeOut}
         leaderTo={{ x: AXIS.x0 + 300 + dx, y: AXIS.zeroY + 10 }}
       />
