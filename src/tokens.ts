@@ -50,8 +50,11 @@ export const palette = {
 } as const;
 
 // TOK-2 — typography. Font files are wired in P4 (public/fonts/, loaded by
-// src/fonts.ts via staticFile + the CSS Font Loading API, gated with
-// delayRender); the fallback stacks below render only if that gate were removed.
+// src/fonts.ts via staticFile + the CSS Font Loading API). CLI renders are
+// gated with delayRender/cancelRender, so they never fall back silently; the
+// fallback stacks below still do real work: they carry out-of-subset glyphs
+// (e.g. →, FNT-3) and any pre-registration frame in Studio/Player, where
+// delayRender is a documented no-op. See public/fonts/README.md.
 export const type = {
   displayFamily: '"Newsreader", Georgia, serif',
   labelFamily: '"IBM Plex Sans", Arial, sans-serif',

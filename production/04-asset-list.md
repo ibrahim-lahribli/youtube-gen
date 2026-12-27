@@ -86,10 +86,10 @@ No Elements library install is proposed — reusable components here are specifi
 |---|---|---|---|
 | FNT-1 | **Newsreader** — Regular, Medium, Semibold + italic | SIL OFL 1.1 | **done 2026-12-27** — variable latin woff2 in `public/fonts/`, 400–600 registered; italic deferred by owner (S8 closing line is text-free), one row in `src/fonts.ts` to enable |
 | FNT-2 | **IBM Plex Sans** — Medium, Semibold | SIL OFL 1.1 | **done 2026-12-27** — variable latin woff2, 500–600 registered; text at 400 resolves to Medium 500 (owner-accepted), confirmed legible in QA stills |
-| FNT-3 | Fallback stack (system sans) | — | **done** — stacks retained in `tokens.ts`; `src/fonts.ts` gates rendering on font readiness, so the fallback is never reached silently |
+| FNT-3 | Fallback stack (system sans) | — | **done** — stacks retained in `tokens.ts`. Two distinct cases: *out-of-subset glyphs* (e.g. `→`) intentionally paint from this fallback; a *font-loading failure* never falls back silently in CLI renders (`cancelRender` hard stop) and shows an alert banner + console error in preview, where `delayRender` is a documented no-op |
 | ALT | Fraunces + Inter, if Newsreader reads too literary | OFL | not taken — Newsreader renders as approved in P4 QA |
 
-Fonts load from `public/fonts/` via `staticFile()` + the CSS Font Loading API in `src/fonts.ts`, gated with `delayRender`/`continueRender`/`cancelRender`; no Google Fonts `<link>`, no network font access at render time. Provenance + hashes: `public/fonts/README.md`.
+Fonts load from `public/fonts/` via `staticFile()` + the CSS Font Loading API in `src/fonts.ts`; the `delayRender`/`continueRender`/`cancelRender` gate governs the render paths (it is a documented no-op in Studio/Player, where readiness is covered by local load ordering — see `src/fonts.ts` header). Verified 2026-12-27 to render identically with external DNS resolution blocked. No Google Fonts `<link>`, no network font access at render time. Provenance + hashes: `public/fonts/README.md` (acquisition channel — gstatic CDN download — is implementer-chosen, pending owner ratification).
 
 ## 6. Narration audio
 
