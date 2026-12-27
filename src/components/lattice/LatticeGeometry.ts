@@ -45,11 +45,12 @@ export const nodeAt = (plane: number, col: number, row: number): LatticeNode => 
 };
 
 // The S2+S3 lateral tracks scroll the world left by ~1.9 k px; the grid must
-// be generated wide enough that no plane runs out mid-scene.
+// be generated wide enough that no plane runs out mid-scene. Scenes that
+// truck further (S5) pass a larger reserve through SiliconLattice.
 export const SCROLL_RESERVE = 2100;
 
-export const colsFor = (plane: number): number =>
-  Math.ceil((WIDTH + SCROLL_RESERVE) / (pitch * planeDepth(plane))) + 3;
+export const colsFor = (plane: number, scrollReserve = SCROLL_RESERVE): number =>
+  Math.ceil((WIDTH + scrollReserve) / (pitch * planeDepth(plane))) + 3;
 
 export const rowsFor = (plane: number): number =>
   Math.ceil(HEIGHT / (pitch * 0.9 * planeDepth(plane))) + 2;

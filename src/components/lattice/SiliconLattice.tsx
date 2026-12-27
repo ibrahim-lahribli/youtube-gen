@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import { AbsoluteFill } from "remotion";
 import { lattice, palette } from "../../tokens";
 import { HEIGHT, WIDTH } from "../../timeline";
-import { BOUNDARY_GAP_RATIO, colsFor, nodeAt, planeDepth, planeStyle, rowsFor } from "./LatticeGeometry";
+import { BOUNDARY_GAP_RATIO, colsFor, nodeAt, planeDepth, planeStyle, rowsFor, SCROLL_RESERVE } from "./LatticeGeometry";
 
 type PlaneArt = {
   readonly blur: string;
@@ -16,11 +16,11 @@ type PlaneArt = {
   readonly nodes: ReadonlyArray<{ x: number; y: number; r: number }>;
 };
 
-const buildPlane = (plane: number): PlaneArt => {
+const buildPlane = (plane: number, scrollReserve: number): PlaneArt => {
   const { blur, contrast } = planeStyle(plane);
   const depth = planeDepth(plane);
   const step = plane === 2 ? 2 : 1; // back plane is sparser, heavily blurred
-  const cols = Math.ceil(colsFor(plane) / step);
+  const cols = Math.ceil(colsFor(plane, scrollReserve) / step);
   const rows = Math.ceil(rowsFor(plane) / step);
   const get = (c: number, r: number) => nodeAt(plane, c * step, r * step);
   let d = "";
@@ -48,10 +48,14 @@ const buildPlane = (plane: number): PlaneArt => {
 export const SiliconLattice: React.FC<{
   readonly scrollX: number; // front-plane px scrolled to the left
   readonly shimmer: number; // 0–1 triangle phase → ±shimmerBound scale
+  readonly scrollReserve?: number; // plane width beyond the frame; S5 trucks further
   readonly boundaryGapX?: number; // front-plane x of the S1 cell-boundary graze
   readonly boundaryGapOpacity?: number;
-}> = ({ scrollX, shimmer, boundaryGapX, boundaryGapOpacity = 0 }) => {
-  const planes = useMemo(() => [0, 1, 2].map(buildPlane), []);
+}> = ({ scrollX, shimmer, scrollReserve = SCROLL_RESERVE, boundaryGapX, boundaryGapOpacity = 0 }) => {
+  const planes = useMemo(
+    () => [0, 1, 2].map((plane) => buildPlane(plane, scrollReserve)),
+    [scrollReserve],
+  );
   const scale = 1 + (shimmer * 2 - 1) * lattice.shimmerBound;
   const gapWidth = lattice.pitch * BOUNDARY_GAP_RATIO;
   return (

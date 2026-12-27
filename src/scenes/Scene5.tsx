@@ -18,6 +18,8 @@ const L = (absoluteFrame: number): number => sceneLocal(S5, absoluteFrame);
 const WIRE_Y = 470;
 const SPACING = 230; // px between marching electrons
 const SCROLL_SPEED = 6; // lattice passes under the stationary dots
+// S5 trucks ~3.5 k px, past the S2/S3 reserve; widen the planes so none runs out.
+const LATTICE_SCROLL_RESERVE = 3600;
 
 const scrollX = (f: number): number => 1860 + SCROLL_SPEED * f;
 
@@ -57,7 +59,7 @@ const S5Stage: React.FC = () => {
   return (
     <>
       <CameraRig frameToPose={frameToPose} breathing={false}>
-        <SiliconLattice scrollX={scrollX(f)} shimmer={0.5} />
+        <SiliconLattice scrollX={scrollX(f)} shimmer={0.5} scrollReserve={LATTICE_SCROLL_RESERVE} />
         <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} style={{ position: "absolute", inset: 0 }}>
           {/* contact fingers feeding one conductor out of frame right */}
           {[0, 1, 2, 3].map((i) => (
