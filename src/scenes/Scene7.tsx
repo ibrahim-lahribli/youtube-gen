@@ -76,7 +76,9 @@ const S7Stage: React.FC = () => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const slideX = 240 * ease.inOutSoft(dissolve);
+  // 380 px carries the wave's right end (1792) past the frame edge (2172)
+  // while it fades — the storyboard's "flows out of the frame's right edge".
+  const slideX = 380 * ease.inOutSoft(dissolve);
   const bloom = interpolate(f, [dFrom + 15, dEnd], [0, 0.9], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
