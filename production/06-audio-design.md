@@ -106,7 +106,7 @@ from media-analysis (EBU R128, 4×-oversampled true peak).
 | S3 transmit | echoed-pitch-bend-sweep.mp3 | 588–616 | 19.6–20.53 | 0.3 | thin airy cue on transmission |
 | S3 absorb ×2 | deep-bass-thump + bright-bell-chime | 642–680/682 | 21.4 | 0.5 / 0.4 | warm thump + glass chime on absorption |
 | S3 shimmers ×3 | sparkle-1 / glassy-shimmer / crystal-shimmer | 726/747/777 | 24.2–29.23 | 0.30–0.35 | ascending gesture for electron release cascade |
-| S4 band sweep | airy-sweep.mp3 | 873–968 | 29.1–32.27 | 0.15→0.40 @882→0 | soft directional sweep marking the crossing |
+| S4 band sweep | airy-sweep-pan.wav | 873–968 | 29.1–32.27 | 0.15→0.40 @882→0 | soft directional sweep marking the crossing; equal-power pan −0.6→+0.65 baked into the derived asset, crossing centre exactly on frame 882 |
 | S4 terminal click | soft-ui-tap.mp3 | 978–985 | 32.6 | 0.5 | muted click when terminals appear |
 | S4 ghost thump | deep-bass-thump.mp3 | 1002–1040 | 33.4–34.67 | 0.38 | felt, not heard-loud, as the battery resolves |
 | S5 fizz | digital-zap.mp3 | 1080–1085 | 36.0 | 0.28 | contacts pick up current — single, restrained |
@@ -129,6 +129,8 @@ from media-analysis (EBU R128, 4×-oversampled true peak).
 - **No pulse cue may intrude on the beat** 2031–2076 — enforced, not hoped for.
 - The pad must span the beat (house tone + decaying chord carry rule).
 - The three sub hits land exactly on 177 / 1350 / 1650.
+- `s4-band-sweep` must reference the panned derived asset, so the front-ward
+  travel cannot silently regress.
 
 ## 6. Narration-free but VO-ready
 
@@ -153,9 +155,15 @@ reserves its place:
 - **S2 "plucks sync to impacts from 22.0 s"**: the pulse layer is continuous
   rather than transient-synced; per-impact plucks would need slicing beyond
   verified ops — pulse level rises across S3 in practice via the SFX cues.
-- **Stereo pan travel on the band sweep**: pan automation is not wired
-  (Remotion `<Audio>` supports `pan`, but hit-tested pans need a listening
-  pass first) — left for P6.
+- **Stereo pan travel on the band sweep — implemented in P5** (review round):
+  Remotion 4.0.551's `<Audio>` exposes no pan prop, so the front-ward travel is
+  **baked into a derived asset**: `airy-sweep-pan.wav` = full-length CC0
+  `airy-sweep` (verified TRIM decode) downmixed to mono, re-imaged by a
+  deterministic equal-power curve (stdlib `pan-p5.py`, scratch workspace):
+  −0.6 at audible onset, dead centre exactly at the crossing hit (0.298 s),
+  +0.65 through the decay. The travel sits on the audible body (the source is
+  silent before ~0.2 s). `validateAudioCues` asserts the cue uses the panned
+  asset; measured channel-balance evidence in §8.
 - SFX assets are 128 kbps preview-grade MP3s (bundle README); measured
   integrity PASS on all — acceptable for this experimental episode.
 

@@ -217,7 +217,7 @@ export const AUDIO_CUES: readonly AudioCue[] = [
       [0, 0],
       [24, 1],
     ],
-    note: "Same hum, now AM at ~1.9 Hz (±6 dB): the sound IS the waveform — audible DC→AC at 55 s.",
+    note: "Same hum, now AM at ~1.9 Hz (0.5×–1.5× amplitude, ≈ −6.0 to +3.5 dB about nominal): the sound IS the waveform — audible DC→AC at 55 s.",
   },
   {
     id: "s1-sub-rise",
@@ -325,7 +325,7 @@ export const AUDIO_CUES: readonly AudioCue[] = [
   },
   {
     id: "s4-band-sweep",
-    file: "audio/p5/airy-sweep.mp3",
+    file: "audio/p5/airy-sweep-pan.wav",
     layer: "sfx",
     from: S4_BEATS.separationFrom - f(MUSIC_STATES.sweepSyncMs),
     durationInFrames: f(3160),
@@ -335,7 +335,7 @@ export const AUDIO_CUES: readonly AudioCue[] = [
       [f(MUSIC_STATES.sweepSyncMs) + 50, 0.1],
       [f(3160), 0],
     ],
-    note: "Soft directional sweep marking the carrier crossing the still band — not a percussive gate.",
+    note: "Soft directional sweep marking the carrier crossing the still band — not a percussive gate. Pan travel is baked into the derived asset (Remotion 4.0.551 Audio has no pan prop): equal-power −0.6 at audible onset → centre exactly on the crossing (hit 0.298 s) → +0.65 settling, see 06-audio-design §2/§4/§7.",
   },
   {
     id: "s4-terminal-click",
@@ -504,6 +504,10 @@ export const validateAudioCues = (): void => {
   const pad = AUDIO_CUES.find((c) => c.layer === "pad");
   if (!pad || pad.from > BEAT.from || pad.from + pad.durationInFrames < BEAT.from + BEAT.durationInFrames) {
     errors.push("pad must carry the beat (house tone + decaying chord)");
+  }
+  const sweep = AUDIO_CUES.find((c) => c.id === "s4-band-sweep");
+  if (!sweep || sweep.file !== "audio/p5/airy-sweep-pan.wav") {
+    errors.push("s4-band-sweep must use the derived panned asset (front-ward travel baked in)");
   }
   if (errors.length > 0) throw new Error(`audio cue validation failed:\n${errors.join("\n")}`);
 };
