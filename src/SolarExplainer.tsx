@@ -3,7 +3,8 @@
 // eight explicitly authored Sequence nodes on one named Track keep each
 // scene a separately editable block in Remotion Studio.
 
-import { Marker, Sequence, Track } from "remotion";
+import { Audio, Marker, Sequence, Track, staticFile } from "remotion";
+import { AUDIO_CUES, cueVolume } from "./audio";
 import { Scene1 } from "./scenes/Scene1";
 import { Scene2 } from "./scenes/Scene2";
 import { Scene3 } from "./scenes/Scene3";
@@ -42,6 +43,13 @@ export const SolarExplainer: React.FC = () => {
         <Sequence name="S8 Lights On" from={SCENES[7].from} durationInFrames={SCENES[7].durationInFrames}>
           <Scene8 />
         </Sequence>
+      </Track>
+      <Track name="Audio">
+        {AUDIO_CUES.map((cue) => (
+          <Sequence key={cue.id} name={cue.id} from={cue.from} durationInFrames={cue.durationInFrames}>
+            <Audio src={staticFile(cue.file)} volume={(localFrame) => cueVolume(cue, localFrame)} />
+          </Sequence>
+        ))}
       </Track>
       <Track name="Marks">
         {SCENES.map((scene) => (
