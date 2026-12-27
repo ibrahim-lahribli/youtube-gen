@@ -20,6 +20,8 @@ export {
   S3_BEATS,
   S4_BEATS,
   S5_MOTION,
+  S6_BEATS,
+  S7_BEATS,
   sceneLocal,
   endFrame,
   sceneRangeLabel,
@@ -43,7 +45,7 @@ export const palette = {
   frontLayer: "#2A6F7B", // top treated layer (internal name only, never on screen)
   backLayer: "#7A4B2A", // bottom treated layer (internal name only, never on screen)
   acAmber: "#FFC96B", // post-inverter current, window light
-  windowLight: "#FFD9A0", // S8 dusk window glow (storyboard S8)
+  windowLight: "#FFD9A0", // dusk window glow (S7 dissolve into S8, storyboard S8)
   paperText: "#F4F1EA", // all on-screen type, used at paperOpacity (never pure white)
 } as const;
 
