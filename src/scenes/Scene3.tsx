@@ -36,6 +36,7 @@ const REFLECT_TARGET: readonly [number, number] = [560, 240];
 const TRANSMIT_TARGET: readonly [number, number] = [1120, 520];
 
 // Irregular background rain — seeded random, deterministic per frame.
+// Neutral on contact: only the three scripted beams stage an outcome.
 const RAIN = Array.from({ length: 11 }, (_, i) => {
   const r1 = random(`s3-rain-x-${i}`);
   const r2 = random(`s3-rain-y-${i}`);
@@ -109,12 +110,12 @@ const S3Stage: React.FC = () => {
         {RAIN.map((r, i) => (
           <PhotonBeam
             key={i}
-            mode="transmit"
+            mode="neutral"
             from={r.from}
             travelFrames={16}
             start={r.start}
             target={r.target}
-            exit={[r.target[0] + 30, r.target[1] + 150]}
+            exit={[0, 0]}
           />
         ))}
         <PhotonBeam mode="reflect" from={L(S3_BEATS.reflect) - 14} travelFrames={14} start={[REFLECT_TARGET[0] - 260, -40]} target={REFLECT_TARGET} exit={[REFLECT_TARGET[0] + 220, 40]} />

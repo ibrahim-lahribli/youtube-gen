@@ -1,13 +1,15 @@
 // ART-3 — photon streak with its scripted outcome (S3). One beam enters from
 // upper-left, travels to a target node, then reflects (mirror-angle skid +
-// white spark), transmits (dim through-and-out) or absorbs (flare + node
-// bloom). All timing is caller-supplied frames; motion is interpolate-driven.
+// white spark), transmits (dim through-and-out), absorbs (flare + node
+// bloom) or — neutral, background rain only — simply fades out on contact,
+// fate deliberately unstaged. All timing is caller-supplied frames; motion is
+// interpolate-driven.
 
 import { interpolate, useCurrentFrame } from "remotion";
 import { ease, photon, palette } from "../../tokens";
 import { HEIGHT, WIDTH } from "../../timeline";
 
-export type PhotonMode = "reflect" | "transmit" | "absorb";
+export type PhotonMode = "reflect" | "transmit" | "absorb" | "neutral";
 
 export const PhotonBeam: React.FC<{
   readonly from: number; // scene-local entry frame
@@ -65,6 +67,11 @@ export const PhotonBeam: React.FC<{
         <circle cx={target[0]} cy={target[1]} r={8 + afterP * 34} fill="none" stroke={photon.head} strokeWidth={3} opacity={0.8 * (1 - afterP)} />
         <circle cx={target[0]} cy={target[1]} r={14 * (1 - afterP)} fill={photon.head} opacity={0.7 * (1 - afterP)} />
       </>
+    );
+  } else if (after >= 0 && mode === "neutral") {
+    // Head dissipates in place: no skid, no through-line, no bloom.
+    afterArt = (
+      <circle cx={target[0]} cy={target[1]} r={6 * (1 - afterP * 0.6)} fill={photon.head} opacity={0.8 * (1 - afterP)} />
     );
   }
   return (
