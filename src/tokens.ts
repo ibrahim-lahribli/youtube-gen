@@ -16,6 +16,10 @@ export {
   CLOSING_FADE,
   S1_MOTION,
   S8_ZONES,
+  S2_MOTION,
+  S3_BEATS,
+  S4_BEATS,
+  S5_MOTION,
   sceneLocal,
   endFrame,
   sceneRangeLabel,
@@ -86,10 +90,31 @@ export const electron = {
 } as const;
 
 // Photon constants (S3). Arrival is irregular — quantum, not a metronome.
+// Amber scope (brief §7 colour argument): photonAmber (#FFD27A) is the light
+// side — beams from S3 and the S4 pair-partner outline (ART-4). acAmber
+// (#FFC96B) is the post-inverter warm and must not appear before S6/S7.
 export const photon = {
   head: palette.sunCore,
   beam: palette.photonAmber,
   arrivalGapSeconds: [0.35, 1.1] as const, // deliberate uneven rhythm
+} as const;
+
+// ART-2 silicon lattice (S2–S4). Parallax depth per plane (front→back).
+export const lattice = {
+  planeDepths: [1.0, 0.7, 0.45] as const,
+  shimmerBound: 0.005, // 0.5 % — alive but dormant
+  nodeRadius: 9, // px at 1080p, front plane
+  pitch: 116, // px between front-plane nodes
+  planeBlur: ["0px", "3px", "7px"] as const,
+  planeContrast: [1, 0.72, 0.5] as const,
+} as const;
+
+// ART-5 cell cross-section (S4–S5). The band is a fixed spatial gradient —
+// never keyed to the frame (P2 gate: "no gate, no bounce, no moving band").
+export const cell = {
+  bandWidth: 40, // px, the static field band
+  zSplit: 40, // px layer separation on Z at 28.0 s
+  pullBack: 0.65, // ≈35 % scale reduction across the scene
 } as const;
 
 // TOK-5 / TOK-6 — finish-pass values for later phases.

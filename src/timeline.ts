@@ -60,6 +60,49 @@ export const S8_ZONES = {
   stage2From: 2076, // 69.2 s: cutaway overlay fully gone; closing line begins
 } as const;
 
+// P2 scene-internal beats (storyboard S2–S5).
+// All values are ABSOLUTE frames; scenes convert with sceneLocal().
+export const S2_MOTION = {
+  grazeFrom: 210, // 7.0 s: S1 dive handoff — cell-boundary gap grazes lower edge
+  grazeTo: 219, // 7.3 s: scale-through complete
+  label: 258, // 8.6 s: SEMICONDUCTOR
+  insetFrom: 315, // 10.5 s: sand→ingot→wafer→cell strip
+  insetCaption: 330, // 11.0 s
+  supporting: 372, // 12.4 s: supporting line
+  rackFocus: 435, // 14.5 s: inset softens, front plane sharpens
+} as const;
+export const S3_BEATS = {
+  flash: 480, // 16.0 s: first photon enters; 3-frame full-frame luminance
+  flashFrames: 3,
+  photonsLabel: 510, // 17.0 s
+  photonsOut: 570, // 19.0 s
+  reflect: 522, // ~17.4 s
+  transmit: 588, // ~19.6 s
+  absorb: 642, // ~21.4 s
+  firstElectron: 726, // 24.2 s: "free electrons"
+  cascadeFrom: 747, // 24.9 s: cascade bloom begins (wordless tail to 810)
+} as const;
+export const S4_BEATS = {
+  generationFrom: 810, // 27.0–29.4 s: pairs struck near the band
+  separationFrom: 882, // 29.4 s: halves pulled across the static band
+  collectionFrom: 966, // 32.2 s: contacts gather
+  externalFrom: 1038, // 34.6 s: loop closes through the circuit
+  splitZ: 840, // 28.0 s: layers separate ~40 px on Z
+  oneDirection: 864, // 28.8 s: "one direction only"
+  voltage: 978, // 32.6 s
+  ghostFrom: 990, // 33.0 s: AA battery ghost, fades over 12 frames
+  ghostFade: 12,
+  ignite: 1044, // 34.8 s: contact grid ignites L→R into the S5 whip
+} as const;
+export const S5_MOTION = {
+  diagram: 1155, // 38.5 s: DC micro-diagram fades in
+  diagramStroke: 20, // frames of drawn-on stroke
+  label: 1164, // 38.8 s: DIRECT CURRENT
+  dcAppend: 1218, // 40.6 s: " (DC)"
+  supporting: 1236, // 41.2 s: "one direction, steady"
+  craneFrom: 1275, // 42.5 s: crane-up + 18 % zoom-out (S6/S7 inverter seed)
+} as const;
+
 export const sceneLocal = (scene: SceneSpec, absoluteFrame: number): number =>
   absoluteFrame - scene.from;
 
@@ -102,10 +145,69 @@ export const validateTimeline = (): void => {
   const inside = (scene: SceneSpec, frame: number): boolean =>
     frame >= scene.from && frame < endFrame(scene);
   const s1 = SCENES[0];
+  const s2 = SCENES[1];
+  const s3 = SCENES[2];
+  const s4 = SCENES[3];
+  const s5 = SCENES[4];
   const s8 = SCENES[7];
   for (const frame of [S1_MOTION.diveFrom, S1_MOTION.flare]) {
     if (!inside(s1, frame)) {
       errors.push(`S1 beat frame ${frame} falls outside S1 (${s1.from}–${endFrame(s1)})`);
+    }
+  }
+  for (const frame of [
+    S2_MOTION.grazeFrom,
+    S2_MOTION.grazeTo,
+    S2_MOTION.label,
+    S2_MOTION.insetFrom,
+    S2_MOTION.insetCaption,
+    S2_MOTION.supporting,
+    S2_MOTION.rackFocus,
+  ]) {
+    if (!inside(s2, frame)) {
+      errors.push(`S2 beat frame ${frame} falls outside S2 (${s2.from}–${endFrame(s2)})`);
+    }
+  }
+  for (const frame of [
+    S3_BEATS.flash,
+    S3_BEATS.photonsLabel,
+    S3_BEATS.photonsOut,
+    S3_BEATS.reflect,
+    S3_BEATS.transmit,
+    S3_BEATS.absorb,
+    S3_BEATS.firstElectron,
+    S3_BEATS.cascadeFrom,
+  ]) {
+    if (!inside(s3, frame)) {
+      errors.push(`S3 beat frame ${frame} falls outside S3 (${s3.from}–${endFrame(s3)})`);
+    }
+  }
+  for (const frame of [
+    S4_BEATS.generationFrom,
+    S4_BEATS.separationFrom,
+    S4_BEATS.collectionFrom,
+    S4_BEATS.externalFrom,
+    S4_BEATS.splitZ,
+    S4_BEATS.oneDirection,
+    S4_BEATS.voltage,
+    S4_BEATS.ghostFrom,
+    S4_BEATS.ghostFrom + S4_BEATS.ghostFade,
+    S4_BEATS.ignite,
+  ]) {
+    if (!inside(s4, frame)) {
+      errors.push(`S4 beat frame ${frame} falls outside S4 (${s4.from}–${endFrame(s4)})`);
+    }
+  }
+  for (const frame of [
+    S5_MOTION.diagram,
+    S5_MOTION.diagram + S5_MOTION.diagramStroke,
+    S5_MOTION.label,
+    S5_MOTION.dcAppend,
+    S5_MOTION.supporting,
+    S5_MOTION.craneFrom,
+  ]) {
+    if (!inside(s5, frame)) {
+      errors.push(`S5 beat frame ${frame} falls outside S5 (${s5.from}–${endFrame(s5)})`);
     }
   }
   for (const frame of [
