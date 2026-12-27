@@ -23,7 +23,15 @@ export const Motes: React.FC<{
   return (
     <svg
       viewBox={`0 0 ${viewW} 1080`}
-      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+      style={{
+        position: "absolute",
+        inset: 0,
+        // Explicit px so wide viewBoxes (S6's 2400-unit room space) share the
+        // room layers' coordinate space; at the default 1920 this equals the
+        // viewport, keeping S1 output unchanged.
+        width: viewW,
+        height: 1080,
+      }}
     >
       {Array.from({ length: count }, (_, i) => {
         const x0 = random(`${seed}-${i}-x`) * (rx1 - rx0) + rx0;
