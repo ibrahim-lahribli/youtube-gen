@@ -8,9 +8,10 @@ import { CameraRig, type CameraPose } from "../components/camera/CameraRig";
 import { BatteryGhost } from "../components/insets/BatteryGhost";
 import { CellCrossSection, FRONT_TARGET_Y, BACK_TARGET_Y, BAND_CENTER, BAND_TOP, CELL, TERMINALS } from "../components/mechanism/CellCrossSection";
 import { ContactGrid } from "../components/mechanism/ContactGrid";
+import { DiagramText } from "../components/text/DiagramText";
 import { Electron } from "../components/mechanism/Electron";
 import { Vignette } from "../components/fx/Vignette";
-import { SCENES, S4_BEATS, cell, ease, motion, palette, sceneLocal, type } from "../tokens";
+import { SCENES, S4_BEATS, cell, ease, palette, sceneLocal, type } from "../tokens";
 import { HEIGHT, WIDTH } from "../timeline";
 
 const S4 = SCENES[3];
@@ -78,40 +79,6 @@ const frameToPose = (f: number): CameraPose => ({
   ty: 0,
   origin: "50% 50%",
 });
-
-const DiagramText: React.FC<{
-  readonly text: string;
-  readonly from: number;
-  readonly x: number;
-  readonly y: number;
-  readonly size: number;
-  readonly anchor?: "start" | "middle" | "end";
-}> = ({ text, from, x, y, size, anchor = "start" }) => {
-  const frame = useCurrentFrame();
-  const opacity =
-    interpolate(frame, [from, from + motion.labelFadeInFrames[0]], [0, 1], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    }) * type.paperOpacity;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: x,
-        top: y,
-        opacity,
-        fontFamily: type.labelFamily,
-        fontSize: size,
-        letterSpacing: type.labelTracking,
-        color: palette.paperText,
-        translate: anchor === "middle" ? "-50% 0" : anchor === "end" ? "-100% 0" : undefined,
-        whiteSpace: "nowrap",
-      }}
-    >
-      {text}
-    </div>
-  );
-};
 
 const S4Stage: React.FC = () => {
   const f = useCurrentFrame();
