@@ -161,6 +161,31 @@ reserves its place:
 
 ## 8. QC record
 
-Source and layer measurements: §2/§3 tables. Final-render measurements
-(LUFS/TP, cue-sync, beat continuity, 45.0 s drop) are appended below after
-`out/p5-review.mp4` is measured. — *pending*
+Source and layer measurements: §2/§3 tables. Final render
+`out/p5-review.mp4` (43.1 MB, untracked) measured with media-analysis 0.3.1:
+
+| Check | Result |
+|---|---|
+| Integrated loudness (full mix) | **−21.7 LUFS** — pre-master, headroom kept for P6/MIX-1 (−14 target) |
+| True peak | **−3.6 dBTP** — no clipping |
+| Loudness range | 11.7 LU |
+| Integrity (full decode) | **PASS** — zero decode errors |
+| Duration / stream layout | container 75.008 s; video 75.000 s, audio 75.008 s |
+| A/V timing | start offsets 0.0/0.0; duration mismatch −8 ms — within 100 ms tolerance |
+| Silence scan (−45 dBFS, ≥0.2 s) | one segment only: leading 0.0–0.355 s (pre-roll). **No dropouts anywhere mid-film** — the 45.0 s cut, the beat 67.7–69.2 s and the closing fade all stay continuous |
+| Beat window 67.7–69.2 s | −21.8 LUFS integrated, present and **−1.9 LU below** the S7 context (60.0–67.7 s: −19.9) — quiet, carried by bed + room tone, not silent |
+| Sub hit #1 @ 5.900 s | pre 2-frame window TP −15.8 → boundary frame TP −11.9 |
+| Sub hit #2 @ 45.000 s | pre −17.1 → boundary frame −11.5 (next frame −9.1) |
+| Sub hit #3 @ 55.000 s | pre −10.9 → boundary frame −6.6 |
+| Structural (code, `validateAudioCues` on import) | all cues in bounds; no bed-layer collisions; no pulse in 2031–2076; pad spans the beat; hits exactly on 177/1350/1650 — enforced in every bundle (Studio, render, `compositions`) |
+
+Notes on method: gated-integrated LUFS is meaningless for 1–2-frame transient
+windows (`integrated_below_absolute_gate`), so attack placement is evidenced
+by true peak per frame window; the rise occurs **inside** the boundary frame
+with nothing comparable before it. TRIM-based window extraction was executed
+via the verified audio-production path; segments were measured, not listened
+to.
+
+**Not performed:** listening validation of the mix (owner review), pan
+automation checks, narration ducking (no VO exists). Lint (`eslint` + `tsc`)
+and `remotion bundle` exit 0 on the branch.
