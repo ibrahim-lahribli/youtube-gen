@@ -10,13 +10,14 @@
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { CameraRig, type CameraPose } from "../components/camera/CameraRig";
 import { DiagramText } from "../components/text/DiagramText";
+import { DuskBloom } from "../components/fx/DuskBloom";
 import { ElectronShuffleStrip } from "../components/mechanism/ElectronShuffleStrip";
 import { InverterBox, LedPulse } from "../components/inverter/InverterBox";
 import { WaveformAc } from "../components/waveform/WaveformAc";
 import { WaveformAxis } from "../components/waveform/WaveformAxis";
 import { WaveformDc } from "../components/waveform/WaveformDc";
 import { Vignette } from "../components/fx/Vignette";
-import { SCENES, S7_BEATS, ease, palette, sceneLocal, type } from "../tokens";
+import { SCENES, S7_BEATS, S7_DISSOLVE, ease, palette, sceneLocal, type } from "../tokens";
 import { HEIGHT, WIDTH } from "../timeline";
 
 const S7 = SCENES[6];
@@ -58,42 +59,81 @@ const S7Stage: React.FC = () => {
     easing: ease.outExpo,
   });
   const acReveal = revealAt(f);
+  // The film's only true dissolve, authored entirely in this tail: the wave
+  // slides out right and becomes dusk window light coming up. Cyan is fully
+  // gone by local 225 (absolute 1875) — nothing cool survives past 1890.
+  const dFrom = L(S7_DISSOLVE.from);
+  const dEnd = S7.durationInFrames - 1;
+  const dissolve = interpolate(f, [dFrom, dEnd], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const structureOut = 1 - interpolate(f, [dFrom, dFrom + 30], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const labelOut = 1 - interpolate(f, [dFrom, dFrom + 10], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const slideX = 240 * ease.inOutSoft(dissolve);
+  const bloom = interpolate(f, [dFrom + 15, dEnd], [0, 0.9], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const lift = interpolate(f, [dEnd - 15, dEnd], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   return (
     <>
       <CameraRig frameToPose={frameToPose} breathing={false}>
-        <WaveformAxis x0={AC.x0} x1={AC.x1} zeroY={ZERO_Y} reveal={1} />
-        <WaveformDc x0={DC.x0} x1={DC.x1} y={ZERO_Y} reveal={1} />
-        <svg
-          width={WIDTH}
-          height={HEIGHT}
-          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+        <div style={{ position: "absolute", inset: 0, opacity: structureOut }}>
+          <WaveformAxis x0={AC.x0} x1={AC.x1} zeroY={ZERO_Y} reveal={1} />
+          <WaveformDc x0={DC.x0} x1={DC.x1} y={ZERO_Y} reveal={1} />
+          <svg
+            width={WIDTH}
+            height={HEIGHT}
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+          >
+            {/* short conduit between the box and the empty axis */}
+            <line x1={BOX.x + BOX.w} y1={ZERO_Y} x2={AC.x0} y2={ZERO_Y} stroke={palette.siliconEdge} strokeWidth={5} />
+            <InverterBox x={BOX.x} y={BOX.y} w={BOX.w} h={BOX.h} ledOn={1} />
+          </svg>
+        </div>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            opacity: 1 - dissolve,
+            translate: `${slideX.toFixed(1)}px 0px`,
+          }}
         >
-          {/* short conduit between the box and the empty axis */}
-          <line x1={BOX.x + BOX.w} y1={ZERO_Y} x2={AC.x0} y2={ZERO_Y} stroke={palette.siliconEdge} strokeWidth={5} />
-          <InverterBox x={BOX.x} y={BOX.y} w={BOX.w} h={BOX.h} ledOn={1} />
-        </svg>
-        <WaveformAc
-          x0={AC.x0}
-          x1={AC.x1}
-          zeroY={ZERO_Y}
-          ampPx={AC.ampPx}
-          periodPx={AC.periodPx}
-          reveal={acReveal}
-          clipId="s7-ac-reveal"
-        />
-        <ElectronShuffleStrip
-          x0={AC.x0}
-          x1={AC.x1}
-          y={STRIP.y}
-          spacingPx={STRIP.spacingPx}
-          periodFrames={S7_BEATS.periodFrames}
-          amplitudePx={STRIP.ampPx}
-          phaseAtX={(baseX) => L(S7_BEATS.drawFrom) + (baseX - AC.x0) / FRONT_SPEED}
-          revealXAt={(fr) => AC.x0 + (AC.x1 - AC.x0) * revealAt(fr)}
-        />
-        <DiagramText text="DC" from={L(S7_BEATS.labelDc)} x={(DC.x0 + DC.x1) / 2} y={470} size={type.sizes.label} anchor="middle" />
-        <DiagramText text="AC" from={L(S7_BEATS.labelAc)} x={(AC.x0 + AC.x1) / 2} y={330} size={type.sizes.label} anchor="middle" />
+          <WaveformAc
+            x0={AC.x0}
+            x1={AC.x1}
+            zeroY={ZERO_Y}
+            ampPx={AC.ampPx}
+            periodPx={AC.periodPx}
+            reveal={acReveal}
+            clipId="s7-ac-reveal"
+          />
+          <ElectronShuffleStrip
+            x0={AC.x0}
+            x1={AC.x1}
+            y={STRIP.y}
+            spacingPx={STRIP.spacingPx}
+            periodFrames={S7_BEATS.periodFrames}
+            amplitudePx={STRIP.ampPx}
+            phaseAtX={(baseX) => L(S7_BEATS.drawFrom) + (baseX - AC.x0) / FRONT_SPEED}
+            revealXAt={(fr) => AC.x0 + (AC.x1 - AC.x0) * revealAt(fr)}
+          />
+        </div>
+        <div style={{ position: "absolute", inset: 0, opacity: labelOut }}>
+          <DiagramText text="DC" from={L(S7_BEATS.labelDc)} x={(DC.x0 + DC.x1) / 2} y={470} size={type.sizes.label} anchor="middle" />
+          <DiagramText text="AC" from={L(S7_BEATS.labelAc)} x={(AC.x0 + AC.x1) / 2} y={330} size={type.sizes.label} anchor="middle" />
+        </div>
         <DiagramText
           text="alternating current"
           from={L(S7_BEATS.supporting)}
@@ -104,6 +144,7 @@ const S7Stage: React.FC = () => {
           fadeOutFrom={L(S7_BEATS.supportingOutFrom)}
         />
       </CameraRig>
+      <DuskBloom intensity={bloom} lift={lift} />
       {pulse < 1 ? <LedPulse cx={BOX.x + BOX.w / 2} cy={ZERO_Y} progress={pulse} /> : null}
     </>
   );
