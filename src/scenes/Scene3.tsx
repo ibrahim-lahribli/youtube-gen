@@ -37,10 +37,11 @@ const TRANSMIT_TARGET: readonly [number, number] = [1120, 520];
 
 // Irregular background rain — seeded random, deterministic per frame.
 // Neutral on contact: only the three scripted beams stage an outcome.
+// First beam enters at local 0, riding the opening flash (abs 480).
 const RAIN = Array.from({ length: 11 }, (_, i) => {
   const r1 = random(`s3-rain-x-${i}`);
   const r2 = random(`s3-rain-y-${i}`);
-  let acc = 26;
+  let acc = 0;
   for (let k = 0; k < i; k += 1) {
     acc +=
       (photon.arrivalGapSeconds[0] +
