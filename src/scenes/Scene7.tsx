@@ -35,10 +35,15 @@ const FRONT_SPEED = (AC.x1 - AC.x0) / DRAW_FRAMES; // px per frame of reveal
 const CREST = { x: AC.x0 + AC.periodPx / 4 + 3 * AC.periodPx, y: ZERO_Y - AC.ampPx };
 
 const frameToPose = (f: number): CameraPose => {
+  // Slow in/out — the brief reserves acceleration for the S1 dive. The 12 %
+  // push is a designed move, not drift: its far-corner rate (mean 77.7 px/s,
+  // peak 191.6 px x 2.224 / 2.467 s = 172.8 px/s) sits above the 6 %/s
+  // cameraDriftPerSecond bound, which governs translation/ambient motion
+  // (precedent: the approved S8 crane-back and S3 match-cut).
   const push = interpolate(f, [L(S7_BEATS.pushFrom), S7.durationInFrames - 1], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: ease.pushIn,
+    easing: ease.inOutSoft,
   });
   return {
     scale: 1 + S7_BEATS.pushAmount * push,
