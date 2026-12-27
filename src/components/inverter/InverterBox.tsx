@@ -7,6 +7,11 @@
 import { palette } from "../../tokens";
 import { HEIGHT, WIDTH } from "../../timeline";
 
+// The LED sits inset from the box's bottom-left corner; scenes that want to
+// originate light from the indicator (S7's switch-on pulse) use this instead
+// of re-deriving the position.
+export const LED_INSET = { dx: 22, dy: -18 } as const;
+
 export const InverterBox: React.FC<{
   readonly x: number;
   readonly y: number;
@@ -32,8 +37,8 @@ export const InverterBox: React.FC<{
       <line x1={x + w / 2} y1={y} x2={x + w / 2} y2={y - 40} stroke={palette.siliconEdge} strokeWidth={5} />
       {ledOn > 0 ? (
         <>
-          <ellipse cx={x + 22} cy={y + h - 18} rx={16} ry={10} fill={palette.sunCore} opacity={0.25 * ledOn} />
-          <circle cx={x + 22} cy={y + h - 18} r={6} fill={palette.sunCore} opacity={ledOn} />
+          <ellipse cx={x + LED_INSET.dx} cy={y + h + LED_INSET.dy} rx={16} ry={10} fill={palette.sunCore} opacity={0.25 * ledOn} />
+          <circle cx={x + LED_INSET.dx} cy={y + h + LED_INSET.dy} r={6} fill={palette.sunCore} opacity={ledOn} />
         </>
       ) : null}
     </g>

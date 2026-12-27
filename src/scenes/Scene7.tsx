@@ -12,7 +12,7 @@ import { CameraRig, type CameraPose } from "../components/camera/CameraRig";
 import { DiagramText } from "../components/text/DiagramText";
 import { DuskBloom } from "../components/fx/DuskBloom";
 import { ElectronShuffleStrip } from "../components/mechanism/ElectronShuffleStrip";
-import { InverterBox, LedPulse } from "../components/inverter/InverterBox";
+import { InverterBox, LedPulse, LED_INSET } from "../components/inverter/InverterBox";
 import { WaveformAc } from "../components/waveform/WaveformAc";
 import { WaveformAxis } from "../components/waveform/WaveformAxis";
 import { WaveformDc } from "../components/waveform/WaveformDc";
@@ -145,7 +145,8 @@ const S7Stage: React.FC = () => {
         />
       </CameraRig>
       <DuskBloom intensity={bloom} lift={lift} />
-      {pulse < 1 ? <LedPulse cx={BOX.x + BOX.w / 2} cy={ZERO_Y} progress={pulse} /> : null}
+      {/* the pulse washes out from the LED itself, not the box centre */}
+      {pulse < 1 ? <LedPulse cx={BOX.x + LED_INSET.dx} cy={BOX.y + BOX.h + LED_INSET.dy} progress={pulse} /> : null}
     </>
   );
 };
