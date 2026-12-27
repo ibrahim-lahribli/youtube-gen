@@ -6,7 +6,7 @@
 export const ROOM = {
   viewW: 2400,
   wallBottom: 950,
-  wiringY: 470,
+  wiringY: 452, // wall wiring sits just above the axis line so both read
   fridge: { x: 150, y: 380, w: 220, h: 570 },
   counter: { x: 60, y: 800, w: 460, h: 150 },
   shelf: { x: 600, y: 640, w: 260, h: 14 },
