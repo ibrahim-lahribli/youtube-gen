@@ -11,6 +11,7 @@ import {
   PANEL_ARRAY_POLY,
   PANEL_CELLS,
   PANEL_PLANE,
+  SUBSTATION,
   SUN_ORIGIN,
   UTILITY_POLE,
   VIEWBOX,
@@ -55,10 +56,14 @@ const VolumetricRays: React.FC = () => {
   );
 };
 
-export const HouseExterior: React.FC<{ readonly timeOfDay: "golden" | "dusk" }> = ({
-  timeOfDay,
-}) => {
+export const HouseExterior: React.FC<{
+  readonly timeOfDay: "golden" | "dusk";
+  // Dusk only: false keeps the exterior windows dark during the S8 cutaway
+  // stage so the payoff at 2076 is the first time they glow. Golden ignores it.
+  readonly windowsLit?: boolean;
+}> = ({ timeOfDay, windowsLit = true }) => {
   const golden = timeOfDay === "golden";
+  const windowsDark = golden || !windowsLit;
   return (
     <svg
       viewBox={`0 0 ${VIEWBOX.w} ${VIEWBOX.h}`}
@@ -181,11 +186,14 @@ export const HouseExterior: React.FC<{ readonly timeOfDay: "golden" | "dusk" }> 
         fill="url(#ground)"
       />
 
-      {/* distant utility pole — region-neutral silhouette */}
+      {/* distant utility pole + substation — region-neutral silhouettes */}
       <g fill={palette.ink} opacity={golden ? 0.75 : 1}>
         <path d={UTILITY_POLE.shaft} />
         {UTILITY_POLE.crossArms.map((arm, i) => (
           <path key={`arm-${i}`} d={arm} />
+        ))}
+        {SUBSTATION.shapes.map((shape, i) => (
+          <path key={`sub-${i}`} d={shape} />
         ))}
       </g>
       {!golden ? (
@@ -245,9 +253,9 @@ export const HouseExterior: React.FC<{ readonly timeOfDay: "golden" | "dusk" }> 
         <polygon points={PANEL_ARRAY_POLY} fill="url(#mirror-streak)" opacity="0.14" />
       ) : null}
 
-      {/* windows — dark in S1, glowing in S8 */}
+      {/* windows — dark until the stage-2 dusk payoff */}
       {HOUSE.windows.map((win) =>
-        golden ? (
+        windowsDark ? (
           <rect
             key={win.id}
             x={win.x}

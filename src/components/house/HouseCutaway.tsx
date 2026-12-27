@@ -88,14 +88,13 @@ export const HouseCutaway: React.FC = () => {
         fill={palette.windowLight}
         opacity={zoneOpacity(frame, lampLocal, 0.42)}
       />
-      {/* grid zone: a soft warm read at the pole end of the surplus path */}
-      <ellipse
-        cx={360}
-        cy={680}
-        rx={150}
-        ry={120}
+      {/* grid zone: a restrained warm read anchored on the pole crossarm */}
+      <circle
+        cx={366}
+        cy={636}
+        r={26}
         fill={palette.windowLight}
-        opacity={zoneOpacity(frame, gridLocal, 0.16)}
+        opacity={zoneOpacity(frame, gridLocal, 0.18)}
       />
 
       {/* room outlines and bus */}

@@ -72,23 +72,14 @@ const buildCells = (): PanelCell[] => {
 
 export const PANEL_CELLS = buildCells();
 
-// The cell the S1 dive resolves into (middle of the array, front row).
+// The cell the S1 dive resolves into (array middle, eave-side row).
 export const FOCUS_CELL = PANEL_CELLS[5];
 
-// Camera push-in target: centre of the panel array, as viewBox percentages.
-const centroid = (pts: readonly Pt[]): Pt => [
-  pts.reduce((s, p) => s + p[0], 0) / pts.length,
-  pts.reduce((s, p) => s + p[1], 0) / pts.length,
-];
-const panelCentroid = centroid([
-  PANEL_PLANE.ridgeFront,
-  PANEL_PLANE.ridgeBack,
-  PANEL_PLANE.eaveFront,
-  PANEL_PLANE.eaveBack,
-]);
+// Camera push-in target: the dive resolves into FOCUS_CELL, so the rig
+// origin is that cell's centre as viewBox percentages.
 export const CAMERA_TARGETS = {
   panels: {
-    origin: `${((panelCentroid[0] / VIEWBOX.w) * 100).toFixed(1)}% ${((panelCentroid[1] / VIEWBOX.h) * 100).toFixed(1)}%`,
+    origin: `${((FOCUS_CELL.cx / VIEWBOX.w) * 100).toFixed(1)}% ${((FOCUS_CELL.cy / VIEWBOX.h) * 100).toFixed(1)}%`,
   },
   facade: {
     origin: "78.4% 65.8%",
@@ -106,6 +97,18 @@ export const UTILITY_POLE = {
   ],
 } as const;
 
+// ART-12 GridLineOut terminus: a restrained distant substation silhouette
+// beyond the pole — gantry, two plain boxes, no branding, no wiring detail.
+export const SUBSTATION = {
+  shapes: [
+    "M 176 698 L 184 698 L 184 798 L 176 798 Z",
+    "M 288 698 L 296 698 L 296 798 L 288 798 Z",
+    "M 168 692 L 304 692 L 304 700 L 168 700 Z",
+    "M 196 738 L 240 738 L 240 798 L 196 798 Z",
+    "M 252 754 L 282 754 L 282 798 L 252 798 Z",
+  ],
+} as const;
+
 // ART-11 cutaway: rooms, appliance glyphs, zones and the surplus path.
 export const CUTAWAY = {
   rooms: [
@@ -114,13 +117,17 @@ export const CUTAWAY = {
   ],
   fridge: { x: 1200, y: 656, w: 58, h: 124 },
   lamp: { cx: 1458, cy: 692, r: 20 },
-  // House exit → along the property line → up the distant pole.
-  gridPath: "M 1542 760 L 1610 760 L 1610 838 L 360 838 L 360 704",
-  gridPathLength: 1530,
+  // One thin open service drop: house wall → along the dusk wire span →
+  // distant pole crossarm. Drawn from the house end so the visible part
+  // appears first while the pole enters the frame as the crane settles.
+  // Shares the exterior wire's exact curve (control 700 700) so the schematic
+  // and the physical wire coincide during the 2064–2076 peel.
+  gridPath: "M 1150 700 L 1030 690 Q 700 700 366 636",
+  gridPathLength: 795,
   tags: {
     kitchen: { x: 1188, y: 610 },
     living: { x: 1394, y: 610 },
-    grid: { x: 760, y: 872 },
+    grid: { x: 664, y: 664 },
   },
 } as const;
 

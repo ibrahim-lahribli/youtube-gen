@@ -26,7 +26,9 @@ export const CameraRig: React.FC<{
   const { fps } = useVideoConfig();
   const pose = frameToPose(frame, fps);
   const breath = breathing
-    ? 1 + BREATH_AMOUNT * ease.inOutSoft(triangle((frame % BREATH_PERIOD) / BREATH_PERIOD))
+    ? 1 +
+      BREATH_AMOUNT *
+        (2 * ease.inOutSoft(triangle((frame % BREATH_PERIOD) / BREATH_PERIOD)) - 1)
     : 1;
   return (
     <div
