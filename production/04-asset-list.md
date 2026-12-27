@@ -1,6 +1,6 @@
 # 04 — Asset List
 
-**Status: reviewed 2026-12-25; corrections applied 2026-12-26 (+ follow-up).** Updated for the corrected S4 visual (a static field band with the pair separating), the S7 percussion direction, the illustrative AC waveform, a payoff reworded to a **conditional** grid feed (133 words), and the Remotion Free-Licence check **pinned to the 4.0.551 terms** with the 5.0 headcount change noted for any future upgrade. Nothing on this list has been installed, downloaded, purchased or recorded. Every item still marked **DECIDE** needs your call before work starts.
+**Status: reviewed 2026-12-25; corrections applied 2026-12-26 (+ follow-up); fonts wired 2026-12-27 (P4).** Updated for the corrected S4 visual (a static field band with the pair separating), the S7 percussion direction, the illustrative AC waveform, a payoff reworded to a **conditional** grid feed (133 words), and the Remotion Free-Licence check **pinned to the 4.0.551 terms** with the 5.0 headcount change noted for any future upgrade. Nothing on this list beyond FNT-1/2/3 (wired in P4, see `public/fonts/README.md`) has been installed, downloaded, purchased or recorded. Every item still marked **DECIDE** needs your call before work starts.
 
 ---
 
@@ -84,12 +84,12 @@ No Elements library install is proposed — reusable components here are specifi
 
 | ID | Asset | Licence | Action |
 |---|---|---|---|
-| FNT-1 | **Newsreader** — Regular, Medium, Semibold + italic | SIL OFL 1.1 | **DECIDE** then download `.woff2` into `public/fonts/` |
-| FNT-2 | **IBM Plex Sans** — Medium, Semibold | SIL OFL 1.1 | same |
-| FNT-3 | Fallback stack (system sans) | — | include so a missing file degrades visibly, not silently |
-| ALT | Fraunces + Inter, if Newsreader reads too literary | OFL | decision at first preview |
+| FNT-1 | **Newsreader** — Regular, Medium, Semibold + italic | SIL OFL 1.1 | **done 2026-12-27** — variable latin woff2 in `public/fonts/`, 400–600 registered; italic deferred by owner (S8 closing line is text-free), one row in `src/fonts.ts` to enable |
+| FNT-2 | **IBM Plex Sans** — Medium, Semibold | SIL OFL 1.1 | **done 2026-12-27** — variable latin woff2, 500–600 registered; text at 400 resolves to Medium 500 (owner-accepted), confirmed legible in QA stills |
+| FNT-3 | Fallback stack (system sans) | — | **done** — stacks retained in `tokens.ts`; `src/fonts.ts` gates rendering on font readiness, so the fallback is never reached silently |
+| ALT | Fraunces + Inter, if Newsreader reads too literary | OFL | not taken — Newsreader renders as approved in P4 QA |
 
-No font is fetched until FNT-1/2 are approved. `@font-face` with `staticFile()` paths, no Google Fonts `<link>`.
+Fonts load from `public/fonts/` via `staticFile()` + the CSS Font Loading API in `src/fonts.ts`, gated with `delayRender`/`continueRender`/`cancelRender`; no Google Fonts `<link>`, no network font access at render time. Provenance + hashes: `public/fonts/README.md`.
 
 ## 6. Narration audio
 
