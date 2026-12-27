@@ -109,7 +109,7 @@ omitted (06 §7).
 
 | ID | Asset | Where | Spec | Status |
 |---|---|---|---|---|
-| MUS-1 | Single score bed, 75.0 s | all | Three states: sparse tone → pulse → drop at 45.0 → re-entry at 55.0 → resolution at 69.2. Delivered as stem + full mix | **SELECTED** — pad `field-of-dreams` + gated pulse `now-thats-automation` (CC0); states via volume automation (06 §1) |
+| MUS-1 | Single score bed, 75.0 s | all | Three states: sparse tone → pulse → drop at 45.0 → re-entry at 55.0 → resolution at 69.2. Delivered as stem + full mix | **SELECTED** — pad `field-of-dreams` + gated pulse `now-thats-automation` (CC0); states via volume automation (06 §1); stem + full mix satisfied by per-layer cue architecture (06 §9) |
 | SFX-1 | Wind, distant birds, rooftop creak | S1, S8 | ambience loop | **SELECTED (partial)** — synthesized `wind.flac`; birds omitted by decision (06 §7) |
 | SFX-2 | Granular "stone" texture + crystal chimes | S2 | | **SELECTED** — `cymbal-scrape` grain, `glockenspiel-chime`, `paper-3` tick |
 | SFX-3 | Photon reflect tick / transmit whoosh / absorb thump+chime | S3 | 3 variants, pitched | **SELECTED** — `digital-click` / `echoed-pitch-bend-sweep` / `deep-bass-thump` + `bright-bell-chime` |

@@ -32,7 +32,9 @@ sunlight → charge → DC → mismatch → AC → home.
 - **The current has a voice.** S4: synth hum glides 90→118 Hz as charge
   accumulates. S5: steady 100 Hz (DC). S6: the same hum kept 45 ¢ flat over
   domestic room tone — unresolved, out of place. S7: the resolution. Same hum,
-  amplitude-modulated at ~1.9 Hz (±6 dB) — the sound *is* the drawn waveform.
+  amplitude-modulated at ~1.9 Hz (0.5×–1.5× amplitude, ≈ −6.0 to +3.5 dB about
+  nominal — the equation is `1 + 0.5·sin`, not symmetric ±6 dB) — the sound
+  *is* the drawn waveform.
 - **The beat stays alive but quiet.** 2031–2076 carries exactly what the brief
   says: house tone (room bed) and the decaying chord (pad at 0.40 → resolving
   bell), with all percussion structurally excluded (validated in code, §5).
@@ -49,7 +51,8 @@ All bundled assets are CC0 from the installed SoundKit bundle
 required; `LICENSE-AUDIO` travels in `public/audio/p5/`. Per-asset SHA-256,
 measured duration and hit point (syncMs) are in
 `public/audio/p5/SELECTED.json`; upstream `durationMs` is wrong for 88 of 250
-assets and was not used. Only the 30 files needed by cues are branch content;
+assets and was not used. The 30 files needed by cues are branch content —
+**22 bundled CC0 + 6 synthesized + 2 derived** (sub-hit-short, airy-sweep-pan);
 the 43 MB bundle stays untracked (`.gitignore`).
 
 The bundle contains no hum, drone, room tone or wind. Those six layers are
@@ -62,7 +65,7 @@ targets through audio-production (verified ops):
 | `hum-dc.flac` | 100 Hz + 200/300 Hz stack, static | −33 LUFS | −32.9 |
 | `hum-swell.flac` | same, pitch glide 90→118 Hz | −33 LUFS | −33.0 |
 | `hum-detune.flac` | 100 Hz −45 ¢, static | −34 LUFS | −34.0 |
-| `hum-ac.flac` | 100 Hz, AM 1.9 Hz ±6 dB | −32 LUFS | −31.9 |
+| `hum-ac.flac` | 100 Hz, AM 1.9 Hz, 0.5×–1.5× amplitude | −32 LUFS | −31.9 |
 | `room-tone.flac` | lowpassed noise + 60/120 Hz fridge hum, LFO drift | −40 LUFS | −39.9 |
 | `wind.flac` | leaky-integrated noise, 0.13 Hz gust LFO | −42 LUFS | −41.7 |
 
@@ -200,3 +203,20 @@ to.
 **Not performed:** listening validation of the mix (owner review), pan
 automation checks, narration ducking (no VO exists). Lint (`eslint` + `tsc`)
 and `remotion bundle` exit 0 on the branch.
+
+## 9. Deliverable interpretation — "stem + full mix" (MUS-1)
+
+MUS-1 asks for the score "delivered as stem + full mix". Under owner
+decision (P5 review round) this is satisfied **structurally, not by exported
+stem files**:
+
+- Every sound class is an independent cue layer — `pad` and `pulse` are the
+  music stems (own `<Audio>` sources, own volume automation, non-overlapping
+  by validation), ambience/hum layers and SFX are separate again. Any stem can
+  be muted, gained or replaced by removing/adjusting its cues in `src/audio.ts`
+  without touching the others.
+- The "full mix" is the rendered composition itself (`out/p5-review.mp4`; the
+  P7 export will carry the mastered version).
+- If an external DAW conform ever needs real audio stem files, they can be
+  rendered per-layer at that time; exporting them now would predate the
+  narration decision and is not part of this phase.
