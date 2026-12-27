@@ -176,11 +176,13 @@ reserves its place:
 ## 8. QC record
 
 Source and layer measurements: §2/§3 tables. Final render
-`out/p5-review.mp4` (43.1 MB, untracked) measured with media-analysis 0.3.1:
+`out/p5-review.mp4` (43.1 MB, untracked) — **re-rendered after the review
+round** (the panned `airy-sweep-pan.wav` replacing `airy-sweep.mp3`); every
+number below is from this render, measured with media-analysis 0.3.1:
 
 | Check | Result |
 |---|---|
-| Integrated loudness (full mix) | **−21.7 LUFS** — pre-master, headroom kept for P6/MIX-1 (−14 target) |
+| Integrated loudness (full mix) | **−21.7 LUFS** — pre-master, headroom kept for the P7 export mastering (MIX-1, −14 target) |
 | True peak | **−3.6 dBTP** — no clipping |
 | Loudness range | 11.7 LU |
 | Integrity (full decode) | **PASS** — zero decode errors |
@@ -191,6 +193,8 @@ Source and layer measurements: §2/§3 tables. Final render
 | Sub hit #1 @ 5.900 s | pre 2-frame window TP −15.8 → boundary frame TP −11.9 |
 | Sub hit #2 @ 45.000 s | pre −17.1 → boundary frame −11.5 (next frame −9.1) |
 | Sub hit #3 @ 55.000 s | pre −10.9 → boundary frame −6.6 |
+| S4 sweep pan travel — asset (primary) | `airy-sweep-pan.wav` channel balance L−R: **+0.5 dB (0.20–0.30 s) → −3.2 (0.40–0.60) → −5.5 (0.80–1.20) → −8.4 (2.0–2.4)** ≈ 9 dB left→right travel; centre crossing exactly at the 0.298 s hit (stdlib RMS per window) |
+| S4 sweep pan travel — rendered mix | per-channel signal level (noise_floor, p95): rise window 29.30–29.60 s → L −24.1 / R −22.0 dBFS (R +2.0); fall window 30.20–31.00 s → L −24.8 / R −21.2 (R +3.6). The rightward bias **grows** through the decay, consistent with the baked travel; the sweep onset (29.1–29.3 s) sits under the bed and adds no measurable channel asymmetry |
 | Structural (code, `validateAudioCues` on import) | all cues in bounds; no bed-layer collisions; no pulse in 2031–2076; pad spans the beat; hits exactly on 177/1350/1650 — enforced in every bundle (Studio, render, `compositions`) |
 
 Notes on method: gated-integrated LUFS is meaningless for 1–2-frame transient
@@ -198,11 +202,14 @@ windows (`integrated_below_absolute_gate`), so attack placement is evidenced
 by true peak per frame window; the rise occurs **inside** the boundary frame
 with nothing comparable before it. TRIM-based window extraction was executed
 via the verified audio-production path; segments were measured, not listened
-to.
+to. The re-render's headline numbers (−21.7 / −3.6 / 11.7 / PASS / 75.008 s /
+−8 ms A-V / single leading silence) and all hit/beat windows are **identical**
+to the pre-review render — the pan bake moved the stereo image, not the
+loudness (plan gate: Δ ≤ 0.5 LU; actual 0.0).
 
-**Not performed:** listening validation of the mix (owner review), pan
-automation checks, narration ducking (no VO exists). Lint (`eslint` + `tsc`)
-and `remotion bundle` exit 0 on the branch.
+**Not performed:** listening validation of the mix (owner review), narration
+ducking (no VO exists). Lint (`eslint` + `tsc`) and `remotion bundle` exit 0
+on the branch.
 
 ## 9. Deliverable interpretation — "stem + full mix" (MUS-1)
 
