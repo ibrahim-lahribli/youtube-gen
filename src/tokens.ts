@@ -49,9 +49,9 @@ export const palette = {
   paperText: "#F4F1EA", // all on-screen type, used at paperOpacity (never pure white)
 } as const;
 
-// TOK-2 — typography. Font files arrive in P4 (local files under
-// public/fonts/, loaded with staticFile + @font-face); until then the
-// family names degrade to the system fallback — visibly, not silently.
+// TOK-2 — typography. Font files are wired in P4 (public/fonts/, loaded by
+// src/fonts.ts via staticFile + the CSS Font Loading API, gated with
+// delayRender); the fallback stacks below render only if that gate were removed.
 export const type = {
   displayFamily: '"Newsreader", Georgia, serif',
   labelFamily: '"IBM Plex Sans", Arial, sans-serif',
