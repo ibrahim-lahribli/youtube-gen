@@ -16,6 +16,7 @@ import {
   ease,
   motion,
   palette,
+  photon,
   sceneLocal,
   type,
 } from "../tokens";
@@ -40,7 +41,11 @@ const RAIN = Array.from({ length: 11 }, (_, i) => {
   const r2 = random(`s3-rain-y-${i}`);
   let acc = 26;
   for (let k = 0; k < i; k += 1) {
-    acc += (0.35 + random(`s3-rain-gap-${k}`) * 0.75) * FPS * 0.55;
+    acc +=
+      (photon.arrivalGapSeconds[0] +
+        random(`s3-rain-gap-${k}`) *
+          (photon.arrivalGapSeconds[1] - photon.arrivalGapSeconds[0])) *
+      FPS;
   }
   return {
     from: acc,
