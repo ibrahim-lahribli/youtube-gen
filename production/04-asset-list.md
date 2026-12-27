@@ -1,6 +1,6 @@
 # 04 — Asset List
 
-**Status: reviewed 2026-12-25; corrections applied 2026-12-26 (+ follow-up); fonts wired 2026-12-27 (P4).** Updated for the corrected S4 visual (a static field band with the pair separating), the S7 percussion direction, the illustrative AC waveform, a payoff reworded to a **conditional** grid feed (133 words), and the Remotion Free-Licence check **pinned to the 4.0.551 terms** with the 5.0 headcount change noted for any future upgrade. Nothing on this list beyond FNT-1/2/3 (wired in P4, see `public/fonts/README.md`) has been installed, downloaded, purchased or recorded. Every item still marked **DECIDE** needs your call before work starts.
+**Status: reviewed 2026-12-25; corrections applied 2026-12-26 (+ follow-up); fonts wired 2026-12-27 (P4); audio assets selected and wired 2026-12-27 (P5, §7).** Updated for the corrected S4 visual (a static field band with the pair separating), the S7 percussion direction, the illustrative AC waveform, a payoff reworded to a **conditional** grid feed (133 words), and the Remotion Free-Licence check **pinned to the 4.0.551 terms** with the 5.0 headcount change noted for any future upgrade. Nothing on this list beyond FNT-1/2/3 (wired in P4, see `public/fonts/README.md`) and the §7 audio package (installed in P5 under `public/audio/p5/`, CC0 bundle + synthesis) has been acquired; everything still marked **DECIDE** needs your call before work starts.
 
 ---
 
@@ -101,22 +101,26 @@ Fonts load from `public/fonts/` via `staticFile()` + the CSS Font Loading API in
 
 ## 7. Music & sound design
 
-**D3 recorded: no audio source chosen.** Nothing below is licensed, commissioned, downloaded or pulled from a library until you decide. The specs describe the intended sound, not a sourcing instruction.
+**D3 resolved 2026-12-27 (P5):** audio sources selected from the installed local
+SoundKit CC0 bundle plus in-project synthesis — see `production/06-audio-design.md`
+for the full cue sheet, licence manifest (`public/audio/p5/SELECTED.json`) and the
+recorded deviations. Birds, dog and the S5 water-flow bed were deliberately
+omitted (06 §7).
 
 | ID | Asset | Where | Spec | Status |
 |---|---|---|---|---|
-| MUS-1 | Single score bed, 75.0 s | all | Three states: sparse tone → pulse → drop at 45.0 → re-entry at 55.0 → resolution at 69.2. Delivered as stem + full mix | **DECIDE (D3 open)** |
-| SFX-1 | Wind, distant birds, rooftop creak | S1, S8 | ambience loop | DECIDE |
-| SFX-2 | Granular "stone" texture + crystal chimes | S2 | | DECIDE |
-| SFX-3 | Photon reflect tick / transmit whoosh / absorb thump+chime | S3 | 3 variants, pitched | DECIDE |
-| SFX-4 | Electron release shimmer (ascending set) | S3 | | DECIDE |
-| SFX-5 | Rising electrical hum + a soft **directional sweep** per crossing of the field band + terminal click | S4 | the sweep pans and pitches front-ward; no percussive gate | DECIDE |
-| SFX-6 | Steady DC hum, water-flow bed | S5 | | DECIDE |
-| SFX-7 | Room tone + the DC hum held a fraction **detuned** against it | S6 | the detune never resolves inside the scene | DECIDE |
-| SFX-8 | Charge-up riser → modulating mains hum | S6→S7 | amplitude must track the sine; this is where the detune resolves | DECIDE |
-| SFX-9 | Lamp switch click, fridge compressor, dog | S8 | | DECIDE |
-| SFX-10 | Sub-bass hits on the 3 hard cuts (5.9 / 45.0 / 55.0) | — | | DECIDE |
-| MIX-1 | Final mix | — | −14 LUFS integrated, ≤ −1 dBTP true peak | post-assembly |
+| MUS-1 | Single score bed, 75.0 s | all | Three states: sparse tone → pulse → drop at 45.0 → re-entry at 55.0 → resolution at 69.2. Delivered as stem + full mix | **SELECTED** — pad `field-of-dreams` + gated pulse `now-thats-automation` (CC0); states via volume automation (06 §1) |
+| SFX-1 | Wind, distant birds, rooftop creak | S1, S8 | ambience loop | **SELECTED (partial)** — synthesized `wind.flac`; birds omitted by decision (06 §7) |
+| SFX-2 | Granular "stone" texture + crystal chimes | S2 | | **SELECTED** — `cymbal-scrape` grain, `glockenspiel-chime`, `paper-3` tick |
+| SFX-3 | Photon reflect tick / transmit whoosh / absorb thump+chime | S3 | 3 variants, pitched | **SELECTED** — `digital-click` / `echoed-pitch-bend-sweep` / `deep-bass-thump` + `bright-bell-chime` |
+| SFX-4 | Electron release shimmer (ascending set) | S3 | | **SELECTED** — `sparkle-1` → `glassy-shimmer` → `crystal-shimmer` |
+| SFX-5 | Rising electrical hum + a soft **directional sweep** per crossing of the field band + terminal click | S4 | the sweep pans and pitches front-ward; no percussive gate | **SELECTED** — synth `hum-swell` (90→118 Hz) + `airy-sweep` (hit-aligned) + `soft-ui-tap`; pan travel deferred to P6 |
+| SFX-6 | Steady DC hum, water-flow bed | S5 | | **SELECTED (partial)** — synth `hum-dc`; water bed omitted by decision (06 §7) |
+| SFX-7 | Room tone + the DC hum held a fraction **detuned** against it | S6 | the detune never resolves inside the scene | **SELECTED** — synth `room-tone` + `hum-detune` (−45 ¢) |
+| SFX-8 | Charge-up riser → modulating mains hum | S6→S7 | amplitude must track the sine; this is where the detune resolves | **SELECTED** — `ascending-space-sweep` riser (hit on 55.0) + synth `hum-ac` (AM 1.9 Hz) |
+| SFX-9 | Lamp switch click, fridge compressor, dog | S8 | | **SELECTED (partial)** — `light-switch-click`; fridge inside `room-tone`; dog omitted by decision |
+| SFX-10 | Sub-bass hits on the 3 hard cuts (5.9 / 45.0 / 55.0) | — | | **SELECTED** — `deep-sub-drop` + `sub-hit-short` (trimmed `cinematic-sub-drop`), frame-exact 177/1350/1650 |
+| MIX-1 | Final mix | — | −14 LUFS integrated, ≤ −1 dBTP true peak | post-assembly (P6; P5 ships ≈ −20 LUFS pre-master, 06 intro) |
 
 ## 8. Not needed (explicitly)
 

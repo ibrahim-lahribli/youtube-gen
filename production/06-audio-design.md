@@ -1,0 +1,166 @@
+# 06 — Audio design, cue sheet and provenance (P5)
+
+Status: **implemented, pending owner listening review**. Phase scope: sound
+design, selected assets, cue map and Remotion integration. Final mastering to
+the MIX-1 spec (−14 LUFS / ≤ −1 dBTP) is P6; this mix is deliberately left at
+≈ −20 LUFS integrated with documented headroom so a future narration conform
+(P5b) can duck into it without re-gaining the music (see §6).
+
+## 1. Why the mix sounds the way it does
+
+Narrative arc (brief §5/§6, storyboard sound lines): the score follows
+sunlight → charge → DC → mismatch → AC → home.
+
+- **One identity, not a playlist.** A single pad bed (`field-of-dreams`, CC0,
+  84.6 s seamless loop, measured −16.4 LUFS) carries the whole 75 s; its four
+  states are pure volume automation — nothing is re-rendered or faded in the
+  file. The warmth of the pad is what lands the S8 dusk resolution.
+- **Pulse is its own layer.** The storyboard needs a heartbeat from 10.0 s, a
+  total stop at 45.0 s and a hard stop at 67.7 s for the beat. No stock bed
+  can do that surgically, so percussion is a separate gated layer
+  (`now-thats-automation`, "steady pulse", loopable). This realises the
+  brief's *one bed, three states* as *one bed + one gated pulse layer* — the
+  implementation deviation is deliberate and recorded here.
+- **The 45.0 s cut is frame-exact and unadorned.** Pad B→C step and both pulse
+  layers end at frame 1350; the only sound crossing it is the hard sub-bass
+  hit (`sub-hit-short.wav`, trimmed cinematic-sub-drop) landing **on** 1350 —
+  no whoosh, no reverb tail, no crossfade (storyboard: "Nothing softer is
+  allowed here").
+- **The current has a voice.** S4: synth hum glides 90→118 Hz as charge
+  accumulates. S5: steady 100 Hz (DC). S6: the same hum kept 45 ¢ flat over
+  domestic room tone — unresolved, out of place. S7: the resolution. Same hum,
+  amplitude-modulated at ~1.9 Hz (±6 dB) — the sound *is* the drawn waveform.
+- **The beat stays alive but quiet.** 2031–2076 carries exactly what the brief
+  says: house tone (room bed) and the decaying chord (pad at 0.40 → resolving
+  bell), with all percussion structurally excluded (validated in code, §5).
+- **Effects mark science, not cuts.** The photon triad (tick / thin transmit /
+  thump+chime) and the three-step ascending shimmer teach the cascade; the
+  field-band crossing gets a soft directional sweep (airy-sweep, hit-point
+  aligned) because the brief forbids a percussive gate. The three sub hits
+  exist only on the film's three hard visual accents (5.9 / 45.0 / 55.0 s).
+
+## 2. Sound sources & licence
+
+All bundled assets are CC0 from the installed SoundKit bundle
+(`public/audio/soundkit-cc0/`, soundza/soundkit @ c9ec55f) — no attribution
+required; `LICENSE-AUDIO` travels in `public/audio/p5/`. Per-asset SHA-256,
+measured duration and hit point (syncMs) are in
+`public/audio/p5/SELECTED.json`; upstream `durationMs` is wrong for 88 of 250
+assets and was not used. Only the 30 files needed by cues are branch content;
+the 43 MB bundle stays untracked (`.gitignore`).
+
+The bundle contains no hum, drone, room tone or wind. Those six layers are
+**synthesized in-project** (owner-approved route) by a deterministic
+stdlib-Python script, seed 20261227, 48 kHz, then loudness-set to section
+targets through audio-production (verified ops):
+
+| Layer | Content | Target | Measured |
+|---|---|---|---|
+| `hum-dc.flac` | 100 Hz + 200/300 Hz stack, static | −33 LUFS | −32.9 |
+| `hum-swell.flac` | same, pitch glide 90→118 Hz | −33 LUFS | −33.0 |
+| `hum-detune.flac` | 100 Hz −45 ¢, static | −34 LUFS | −34.0 |
+| `hum-ac.flac` | 100 Hz, AM 1.9 Hz ±6 dB | −32 LUFS | −31.9 |
+| `room-tone.flac` | lowpassed noise + 60/120 Hz fridge hum, LFO drift | −40 LUFS | −39.9 |
+| `wind.flac` | leaky-integrated noise, 0.13 Hz gust LFO | −42 LUFS | −41.7 |
+
+Generation code (kept here for provenance; run from a temp workspace, never in
+the repo): `hum()` sums harmonics `(1, .45, .2)` at `amp 0.16`, optional AM
+`1 + 0.5·sin(2π·1.9t)` and linear pitch sweep; `shaped()` one-pole lowpasses
+white noise per channel (`a = exp(−2π·cutoff/SR)`), applies a slow amplitude
+LFO and optional fridge sine, with 0.5–0.8 s edge fades. The exact script:
+`solar-explainer-p5-audio/synth-p5.py` (scratch workspace) — deterministic, so
+hashes in SELECTED.json reproduce.
+
+## 3. Tooling provenance
+
+Processing used the installed audio-production skill (v1.7.0) driving
+ffmpeg-skill (v4.40.43) with the explicit `--ffmpeg-skill` pointer. Operations
+were **independently validated in this environment before use**: TRIM, GAIN and
+LOUDNESS_SET ran as a smoke test and outputs were re-measured with
+media-analysis (target −30 LUFS achieved at −30.0; TRIM duration verified).
+FADE_IN/FADE_OUT/STEREO/VOICE_CLEANUP/MATCH_REFERENCE remain unverified
+(FFmpeg 9.1 capability-detection limitation) and were **not used** — every
+fade in this mix is Remotion volume automation instead. All measurements come
+from media-analysis (EBU R128, 4×-oversampled true peak).
+
+## 4. Cue sheet (frames @ 30 fps; volumes are Remotion `Audio` multipliers)
+
+| Cue | File | Frames | Seconds | Level | Behaviour / reason |
+|---|---|---|---|---|---|
+| pad-bed | pad-bed.mp3 | 0–2250 | 0.0–75.0 | 0.25→0.40→**0.12 @1350**→0.45 @1650→0.40 @2031→0.42 @2076→0.18 @2232→0 | one bed, four automated states; hard step at the cut |
+| pulse S2–S5 | pulse-loop.mp3 | 300–1350 | 10.0–45.0 | 0→0.22 over 2 s | heartbeat enters with the lattice; stops dead on the cut |
+| pulse S7 | pulse-loop.mp3 | 1650–2031 | 55.0–67.7 | 0.28 | returns on switch-on frame; hard stop at beat boundary |
+| wind S1 | wind.flac | 0–210 | 0.0–7.0 | 0.5 | outdoor air bed (synth; birds omitted — see §7) |
+| room S6 | room-tone.flac | 1350–1650 | 45.0–55.0 | 0→0.6 over 0.7 s | domestic airlessness replaces the electrical texture |
+| room S8 | room-tone.flac | 1890–2250 | 63.0–75.0 | 0.6 | fridge hum under the closing line; carries the beat |
+| wind S8 | wind.flac | 1890–2250 | 63.0–75.0 | 0.5→0 | callback to S1 |
+| hum swell | hum-swell.flac | 810–1110 | 27.0–37.0 | 0→1→0 | rising pitch = rising pressure; crossfades into DC hum |
+| hum DC | hum-dc.flac | 1050–1350 | 35.0–45.0 | 0→1 | voice of DC; hard removal at the cut |
+| hum detuned | hum-detune.flac | 1350–1650 | 45.0–55.0 | 0.7 | a fraction flat, never resolves inside S6 |
+| hum AC | hum-ac.flac | 1650–1890 | 55.0–63.0 | 0→1 | AM 1.9 Hz — audible DC→AC payoff |
+| S1 sub rise | filtered-sci-fi-riser.mp3 | 145–245 | 4.83–8.17 | 0.15→0.40 @177→0 | hit-point alignment lands the rise on the 5.9 s flare |
+| flare chime | glockenspiel-chime.mp3 | 177–220 | 5.9–7.33 | 0.4 | soft glassy chime exactly on the flare |
+| S2 grain | cymbal-scrape.mp3 | 210–294 | 7.0–9.8 | 0.14 | granular stone texture under the lattice |
+| S2 paper tick | paper-3.mp3 | 330–347 | 11.0–11.57 | 0.45 | dry tick on the wafer step |
+| S3 reflect tick | digital-click.mp3 | 522–529 | 17.4 | 0.45 | metallic tick on reflection |
+| S3 transmit | echoed-pitch-bend-sweep.mp3 | 588–616 | 19.6–20.53 | 0.3 | thin airy cue on transmission |
+| S3 absorb ×2 | deep-bass-thump + bright-bell-chime | 642–680/682 | 21.4 | 0.5 / 0.4 | warm thump + glass chime on absorption |
+| S3 shimmers ×3 | sparkle-1 / glassy-shimmer / crystal-shimmer | 726/747/777 | 24.2–29.23 | 0.30–0.35 | ascending gesture for electron release cascade |
+| S4 band sweep | airy-sweep.mp3 | 873–968 | 29.1–32.27 | 0.15→0.40 @882→0 | soft directional sweep marking the crossing |
+| S4 terminal click | soft-ui-tap.mp3 | 978–985 | 32.6 | 0.5 | muted click when terminals appear |
+| S4 ghost thump | deep-bass-thump.mp3 | 1002–1040 | 33.4–34.67 | 0.38 | felt, not heard-loud, as the battery resolves |
+| S5 fizz | digital-zap.mp3 | 1080–1085 | 36.0 | 0.28 | contacts pick up current — single, restrained |
+| **hit 1** | deep-sub-drop.mp3 | **177** | 5.9 | 0.5 | sub-bass on the first hard accent |
+| **hit 2** | sub-hit-short.wav | **1350** | 45.0 | 0.7 | the film's hinge — nothing softer |
+| **hit 3** | sub-hit-short.wav | **1650** | 55.0 | 0.75 | switch-on payoff |
+| S7 toggle | toggle-switch.mp3 | 1650–1660 | 55.0 | 0.55 | mechanical truth under the hit |
+| S7 riser | ascending-space-sweep.mp3 | 1631–1768 | 54.37–58.93 | 0.25→0.60 @1650→0 | the deep inhale from 54.4 s resolving on 55.0; doubles as the charge-up tone |
+| S7 bloom | warm-piano-bell.mp3 | 1667–1784 | 55.57–59.47 | 0.28 | warm bloom on the first crest (drawFrom + period/4) |
+| S8 lamp click | light-switch-click.mp3 | 1962–1968 | 65.4 | 0.6 | dry switch on the lamp zone illumination |
+| S8 resolve bell | reverberant-synth-bell.mp3 | 2076–2232 | 69.2–74.4 | 0.38→0 | the warm major chord, decaying into room tone |
+| S8 resolve sub | muffled-sub-drop.mp3 | 2076–2154 | 69.2–71.8 | 0.5→0.2 | low resolving sub-tone |
+
+## 5. Code-level guarantees (`src/audio.ts`, validated on import)
+
+- Every cue in [0, 2250]; volume breaks strictly increasing, within bounds.
+- Sustained beds never overlap within their layer (pad, pulse, wind, room,
+  humS4–humS7); point effects stack intentionally (thump+chime, riser under a
+  hit, shimmer cascade).
+- **No pulse cue may intrude on the beat** 2031–2076 — enforced, not hoped for.
+- The pad must span the beat (house tone + decaying chord carry rule).
+- The three sub hits land exactly on 177 / 1350 / 1650.
+
+## 6. Narration-free but VO-ready
+
+No approved narration exists (asset list VO-1: OPEN; brief D2: temp TTS for
+previews only, none may be invented). This mix is complete without a read and
+reserves its place:
+
+- `VO_WINDOWS` in `src/audio.ts` records the script §3 timing map (9 spans).
+- Headroom: pad sits ≈ −24 LUFS in speaking scenes, pulse ≈ −26; a −16 LUFS
+  narration at unity gains ~8 LU over the bed. A conform ducks pad+pulse by
+  −4 dB (volume × 0.71) inside those windows; SFX/hum layers stay.
+- The 45.0 s word "But" boundary, the 63.2–67.7 payoff window and the
+  69.2–74.4 close are cue-aligned: narration conform must not move frames,
+  only re-anchor lines within the existing windows (storyboard conform rule).
+
+## 7. Deliberate omissions (owner-visible decisions)
+
+- **Birds / dog**: no plausible CC0 source in the bundle and synthesis would
+  be caricature; wind + fridge + street-bed carry the ambience instead.
+- **Water-flow bed (S5)**: no asset read as water; the DC hum + metronomic
+  pulse state the steadiness.
+- **S2 "plucks sync to impacts from 22.0 s"**: the pulse layer is continuous
+  rather than transient-synced; per-impact plucks would need slicing beyond
+  verified ops — pulse level rises across S3 in practice via the SFX cues.
+- **Stereo pan travel on the band sweep**: pan automation is not wired
+  (Remotion `<Audio>` supports `pan`, but hit-tested pans need a listening
+  pass first) — left for P6.
+- SFX assets are 128 kbps preview-grade MP3s (bundle README); measured
+  integrity PASS on all — acceptable for this experimental episode.
+
+## 8. QC record
+
+Source and layer measurements: §2/§3 tables. Final-render measurements
+(LUFS/TP, cue-sync, beat continuity, 45.0 s drop) are appended below after
+`out/p5-review.mp4` is measured. — *pending*
