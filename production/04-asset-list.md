@@ -114,13 +114,13 @@ omitted (06 §7).
 | SFX-2 | Granular "stone" texture + crystal chimes | S2 | | **SELECTED** — `cymbal-scrape` grain, `glockenspiel-chime`, `paper-3` tick |
 | SFX-3 | Photon reflect tick / transmit whoosh / absorb thump+chime | S3 | 3 variants, pitched | **SELECTED** — `digital-click` / `echoed-pitch-bend-sweep` / `deep-bass-thump` + `bright-bell-chime` |
 | SFX-4 | Electron release shimmer (ascending set) | S3 | | **SELECTED** — `sparkle-1` → `glassy-shimmer` → `crystal-shimmer` |
-| SFX-5 | Rising electrical hum + a soft **directional sweep** per crossing of the field band + terminal click | S4 | the sweep pans and pitches front-ward; no percussive gate | **SELECTED** — synth `hum-swell` (90→118 Hz) + `airy-sweep` (hit-aligned) + `soft-ui-tap`; pan travel deferred to P6 |
+| SFX-5 | Rising electrical hum + a soft **directional sweep** per crossing of the field band + terminal click | S4 | the sweep pans and pitches front-ward; no percussive gate | **SELECTED** — synth `hum-swell` (90→118 Hz) + derived `airy-sweep-pan.wav` (hit-aligned, pan travel baked in — P5 review round) + `soft-ui-tap` |
 | SFX-6 | Steady DC hum, water-flow bed | S5 | | **SELECTED (partial)** — synth `hum-dc`; water bed omitted by decision (06 §7) |
 | SFX-7 | Room tone + the DC hum held a fraction **detuned** against it | S6 | the detune never resolves inside the scene | **SELECTED** — synth `room-tone` + `hum-detune` (−45 ¢) |
 | SFX-8 | Charge-up riser → modulating mains hum | S6→S7 | amplitude must track the sine; this is where the detune resolves | **SELECTED** — `ascending-space-sweep` riser (hit on 55.0) + synth `hum-ac` (AM 1.9 Hz) |
 | SFX-9 | Lamp switch click, fridge compressor, dog | S8 | | **SELECTED (partial)** — `light-switch-click`; fridge inside `room-tone`; dog omitted by decision |
 | SFX-10 | Sub-bass hits on the 3 hard cuts (5.9 / 45.0 / 55.0) | — | | **SELECTED** — `deep-sub-drop` + `sub-hit-short` (trimmed `cinematic-sub-drop`), frame-exact 177/1350/1650 |
-| MIX-1 | Final mix | — | −14 LUFS integrated, ≤ −1 dBTP true peak | post-assembly (P6; P5 ships ≈ −20 LUFS pre-master, 06 intro) |
+| MIX-1 | Final mix | — | −14 LUFS integrated, ≤ −1 dBTP true peak | **owned by the P7 final-export stage** (P6 is visual-only; P5 ships a −21.7 LUFS / −3.6 dBTP pre-master, 06 §8) |
 
 ## 8. Not needed (explicitly)
 
@@ -141,5 +141,5 @@ omitted (06 §7).
 | P3 | S6–S7 + waveforms | the 45.0 s turn lands, and the mismatch reads as two **supply shapes on one axis** — not a fitting that will not go in |
 | P4 | FNT-1/2 wired, all labels typeset | text passes the 84/44 px + safe-area checks |
 | P5 | MUS-1 + SFX pass, VO-1 conform to scene boundaries | runtime returns to exactly 2250 after conform |
-| P6 | Grain/halation/vignette finish, MIX-1 | acceptance criteria §10 of the brief checked one by one |
-| P7 | Render | **only on your explicit request** |
+| P6 | Grain/halation/vignette finish (visual only — no audio edits) | acceptance criteria §10 of the brief checked one by one |
+| P7 | Final export incl. MIX-1 mastering (−14 LUFS / ≤ −1 dBTP, loudness and true peak handled together) and render | **only on your explicit request** |

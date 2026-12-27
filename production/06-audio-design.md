@@ -2,9 +2,12 @@
 
 Status: **implemented, pending owner listening review**. Phase scope: sound
 design, selected assets, cue map and Remotion integration. Final mastering to
-the MIX-1 spec (−14 LUFS / ≤ −1 dBTP) is P6; this mix is deliberately left at
-≈ −20 LUFS integrated with documented headroom so a future narration conform
-(P5b) can duck into it without re-gaining the music (see §6).
+the MIX-1 spec (−14 LUFS / ≤ −1 dBTP) is **owned by the P7 final-export
+stage** — P6 is visual-only and performs no audio edits. The pre-master ships
+at −21.7 LUFS / −3.6 dBTP (§8); a uniform lift to −14 LUFS would add ≈ +7.7 dB
+(→ ≈ +4.1 dBTP before limiting), so P7 mastering must handle loudness **and**
+true peak together, not just volume. Keeping headroom also lets a future
+narration conform duck into the bed without re-gaining the music (see §6).
 
 ## 1. Why the mix sounds the way it does
 
