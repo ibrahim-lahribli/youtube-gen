@@ -43,9 +43,16 @@ export const DiagramText: React.FC<{
     }) *
     fadeOut *
     type.paperOpacity;
+  const leaderStart =
+    leaderTo === undefined
+      ? undefined
+      : {
+          x: anchor === "end" ? x - 10 : anchor === "middle" ? x : x + 10,
+          y: leaderTo.y < y ? y - 6 : y + size + 6,
+        };
   return (
     <>
-      {leaderTo !== undefined ? (
+      {leaderTo !== undefined && leaderStart !== undefined ? (
         <svg
           width={WIDTH}
           height={HEIGHT}
@@ -53,8 +60,8 @@ export const DiagramText: React.FC<{
           style={{ position: "absolute", inset: 0, opacity, pointerEvents: "none" }}
         >
           <line
-            x1={x + 10}
-            y1={y - 6}
+            x1={leaderStart.x}
+            y1={leaderStart.y}
             x2={leaderTo.x}
             y2={leaderTo.y}
             stroke={palette.siliconEdge}
