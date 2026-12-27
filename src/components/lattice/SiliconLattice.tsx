@@ -56,7 +56,7 @@ export const SiliconLattice: React.FC<{
   const gapWidth = lattice.pitch * BOUNDARY_GAP_RATIO;
   return (
     <AbsoluteFill style={{ backgroundColor: palette.ink }}>
-      <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} style={{ position: "absolute", inset: 0 }}>
+      <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         <defs>
           <linearGradient id="lattice-gap" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor={palette.sunCore} stopOpacity="0" />
