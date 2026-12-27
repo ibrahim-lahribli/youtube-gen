@@ -26,3 +26,7 @@ production/tmp/
 # Review scratch: rendered stills and browser captures (evidence, not branch content)
 .review/
 .playwright-mcp/
+
+# Full CC0 source bundle (43 MB, untracked): only selected assets under
+# public/audio/p5/ are branch content (see production/06-audio-design.md).
+public/audio/soundkit-cc0/
