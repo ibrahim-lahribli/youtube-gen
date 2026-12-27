@@ -20,11 +20,11 @@ import { HEIGHT } from "../timeline";
 const S6 = SCENES[5];
 const L = (absoluteFrame: number): number => sceneLocal(S6, absoluteFrame);
 
-// ~2.7 %/s mean over the 135-frame run (storyboard: about 3 %/s). The dolly
-// is content scroll, not camera tx, so the 480 px room reserve is never
-// exposed. Flatter than ease.inOutSoft so the peak rate stays inside
-// motion.cameraDriftPerSecond.
-const DOLLY_PX = 240;
+// The dolly is content scroll, not camera tx, so the 480 px room reserve is
+// never exposed. Peak rate (verified numerically, .review/p3-fix/dolly-peak):
+// 210 px x easing peak slope 1.308 / 4.5 s = 61.0 px/s = 5.65 %/s of frame
+// height — inside motion.cameraDriftPerSecond (6 %/s). Mean is 4.3 %/s.
+const DOLLY_PX = 210;
 const EASE_DOLLY = Easing.bezier(0.35, 0.15, 0.65, 0.85);
 
 const AXIS = ROOM.axis;
