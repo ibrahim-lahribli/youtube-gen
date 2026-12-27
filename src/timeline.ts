@@ -103,6 +103,40 @@ export const S5_MOTION = {
   craneFrom: 1275, // 42.5 s: crane-up + 18 % zoom-out (S6/S7 inverter seed)
 } as const;
 
+// P3 scene-internal beats (storyboard S6–S7).
+// All values are ABSOLUTE frames; scenes convert with sceneLocal().
+export const S6_BEATS = {
+  axis: 1380, // 46.0 s: one zero axis draws across the wall wiring
+  strokeFrames: 20, // both traces stroke on (matches S5_MOTION.diagramStroke)
+  dcFrom: 1390, // flat cyan DC trace travels in along the axis
+  acFrom: 1410, // amber AC wave strokes onto the same axis and scale
+  labelDc: 1407, // 46.9 s: "from the panels: DC"
+  labelCrossfade: 1500, // 50.0 s: "the house is fed: AC" in as the DC label out
+  labelFadeOut: 8, // frames — one label group on screen at a time
+  stillFrom: 1485, // 49.5 s: both traces absolutely still…
+  stillTo: 1530, // …held 1.5 s, no bounce, no nudge
+  rackFrom: 1518, // 50.6 s: rack focus from the traces to the box…
+  rackTo: 1548, // 51.6 s — 30-frame transition
+  labelInverter: 1542, // 51.4 s: INVERTER, anchored to the box
+  dollyFrom: 1350, // lateral dolly starts on the hard cut
+  dollySettle: 1485, // dolly fully settled before the still hold begins
+} as const;
+export const S7_BEATS = {
+  ledOn: 1650, // 55.0 s: inverter switch-on — S7's first frame (hard cut)
+  pulseFrames: 6, // white pulse washes from the box across the frame
+  drawFrom: 1656, // 55.6 s: the sine strokes out of the inverter…
+  drawTo: 1815, // 60.5 s: ~3.5 illustrative cycles drawn (composition, not Hz)
+  cycles: 3.5, // drawn cycle count — never labelled as a measurement
+  periodFrames: 45, // shuffle strip shares the wave's drawn period
+  labelDc: 1680, // 56.0 s: DC
+  labelAc: 1752, // 58.4 s: AC
+  supporting: 1818, // 60.6 s: "alternating current"
+  supportingOutFrom: 1834, // 8-frame fade-out…
+  supportingOutTo: 1842, // 61.4 s: cleared before the dissolve begins
+  pushFrom: 1815, // 60.5 s: 12 % push-in on a crest…
+  pushAmount: 0.12, // …running straight through the S7→S8 dissolve
+} as const;
+
 export const sceneLocal = (scene: SceneSpec, absoluteFrame: number): number =>
   absoluteFrame - scene.from;
 
@@ -149,6 +183,8 @@ export const validateTimeline = (): void => {
   const s3 = SCENES[2];
   const s4 = SCENES[3];
   const s5 = SCENES[4];
+  const s6 = SCENES[5];
+  const s7 = SCENES[6];
   const s8 = SCENES[7];
   for (const frame of [S1_MOTION.diveFrom, S1_MOTION.flare]) {
     if (!inside(s1, frame)) {
@@ -209,6 +245,73 @@ export const validateTimeline = (): void => {
     if (!inside(s5, frame)) {
       errors.push(`S5 beat frame ${frame} falls outside S5 (${s5.from}–${endFrame(s5)})`);
     }
+  }
+  for (const frame of [
+    S6_BEATS.axis,
+    S6_BEATS.axis + S6_BEATS.strokeFrames,
+    S6_BEATS.dcFrom + S6_BEATS.strokeFrames,
+    S6_BEATS.acFrom + S6_BEATS.strokeFrames,
+    S6_BEATS.labelDc,
+    S6_BEATS.labelCrossfade + S6_BEATS.labelFadeOut,
+    S6_BEATS.stillFrom,
+    S6_BEATS.stillTo,
+    S6_BEATS.rackFrom,
+    S6_BEATS.rackTo,
+    S6_BEATS.labelInverter,
+    S6_BEATS.dollySettle,
+  ]) {
+    if (!inside(s6, frame)) {
+      errors.push(`S6 beat frame ${frame} falls outside S6 (${s6.from}–${endFrame(s6)})`);
+    }
+  }
+  for (const frame of [
+    S7_BEATS.ledOn,
+    S7_BEATS.ledOn + S7_BEATS.pulseFrames,
+    S7_BEATS.drawFrom,
+    S7_BEATS.drawTo,
+    S7_BEATS.labelDc,
+    S7_BEATS.labelAc,
+    S7_BEATS.supporting,
+    S7_BEATS.supportingOutFrom,
+    S7_BEATS.supportingOutTo,
+    S7_BEATS.pushFrom,
+  ]) {
+    if (!inside(s7, frame)) {
+      errors.push(`S7 beat frame ${frame} falls outside S7 (${s7.from}–${endFrame(s7)})`);
+    }
+  }
+  // P3 cross-invariants: the switch-on is S7's first frame, the drawn wave and
+  // the supporting label clear before the dissolve, and the dissolve consumes
+  // exactly S7's tail so the 2250-frame sum stays honest with no overlap math.
+  if (S7_BEATS.ledOn !== s7.from) {
+    errors.push(`S7 switch-on ${S7_BEATS.ledOn} must equal the S7 scene cut ${s7.from}`);
+  }
+  if (S7_BEATS.drawFrom < S7_BEATS.ledOn + S7_BEATS.pulseFrames) {
+    errors.push(`S7 sine draw must begin after the switch-on pulse ends`);
+  }
+  if (S7_BEATS.drawTo > S7_DISSOLVE.from) {
+    errors.push(`S7 sine must finish drawing before the dissolve at ${S7_DISSOLVE.from}`);
+  }
+  if (S7_BEATS.supportingOutTo > S7_DISSOLVE.from) {
+    errors.push(`S7 supporting label must clear before the dissolve at ${S7_DISSOLVE.from}`);
+  }
+  if (
+    S7_DISSOLVE.from + S7_DISSOLVE.durationInFrames !== endFrame(s7) ||
+    S7_DISSOLVE.from < s7.from
+  ) {
+    errors.push(`S7 dissolve must consume exactly S7's tail (${s7.from}–${endFrame(s7)})`);
+  }
+  if (S6_BEATS.axis >= S6_BEATS.dcFrom || S6_BEATS.dcFrom >= S6_BEATS.acFrom) {
+    errors.push(`S6 traces must enter in order: axis, DC, AC`);
+  }
+  if (S6_BEATS.acFrom + S6_BEATS.strokeFrames > S6_BEATS.labelCrossfade) {
+    errors.push(`S6 AC trace must finish stroking before the 50.0 s label crossfade`);
+  }
+  if (S6_BEATS.dollySettle > S6_BEATS.stillFrom) {
+    errors.push(`S6 dolly must settle no later than the still hold begins`);
+  }
+  if (S6_BEATS.stillTo > S6_BEATS.rackTo) {
+    errors.push(`S6 still hold must end before the rack focus completes`);
   }
   for (const frame of [
     S8_ZONES.fridge,
