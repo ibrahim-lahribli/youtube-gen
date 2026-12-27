@@ -12,7 +12,7 @@ import { Scene5 } from "./scenes/Scene5";
 import { Scene6 } from "./scenes/Scene6";
 import { Scene7 } from "./scenes/Scene7";
 import { Scene8 } from "./scenes/Scene8";
-import { BEAT, CLOSING_FADE, S7_DISSOLVE, SCENES } from "./timeline";
+import { BEAT, CLOSING_FADE, S4_BEATS, S7_DISSOLVE, SCENES } from "./timeline";
 
 export const SolarExplainer: React.FC = () => {
   return (
@@ -63,6 +63,21 @@ export const SolarExplainer: React.FC = () => {
           from={CLOSING_FADE.from}
           durationInFrames={CLOSING_FADE.durationInFrames}
           name="Closing fade (2232–2250)"
+          color="#F4F1EA"
+        />
+        <Marker
+          from={S4_BEATS.separationFrom}
+          name="P2 chain: pair reaches static band (882)"
+          color="#FFD27A"
+        />
+        <Marker
+          from={S4_BEATS.collectionFrom}
+          name="P2 chain: collection at contacts (966)"
+          color="#4FD1E3"
+        />
+        <Marker
+          from={S4_BEATS.externalFrom}
+          name="P2 chain: loop closes (1038)"
           color="#F4F1EA"
         />
       </Track>
