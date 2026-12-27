@@ -1,26 +1,33 @@
-// S1-only dust motes. Deterministic: every parameter comes from remotion's
+// Seeded dust motes. Deterministic: every parameter comes from remotion's
 // seeded random(), never Math.random. Brief §4: "Deep-background star/dust
-// motes only in scene 1" — restrained, 22 points.
+// motes only in scene 1" — restrained, 22 points. The optional region lets
+// S6 place them inside its window light shaft (storyboard S6 ambient).
 
 import { random, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, palette } from "../../tokens";
 
 const triangle = (t: number): number => (t < 0.5 ? t * 2 : 2 - t * 2);
 
-export const Motes: React.FC<{ readonly count?: number; readonly seed?: string }> = ({
-  count = 22,
-  seed = "s1-motes",
-}) => {
+export const Motes: React.FC<{
+  readonly count?: number;
+  readonly seed?: string;
+  readonly viewW?: number; // viewBox width; default keeps S1 byte-identical
+  readonly region?: { readonly x0: number; readonly y0: number; readonly x1: number; readonly y1: number };
+}> = ({ count = 22, seed = "s1-motes", viewW = 1920, region }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const rx0 = region?.x0 ?? 40;
+  const rx1 = region?.x1 ?? viewW - 40;
+  const ry0 = region?.y0 ?? 80;
+  const ry1 = region?.y1 ?? 720;
   return (
     <svg
-      viewBox="0 0 1920 1080"
+      viewBox={`0 0 ${viewW} 1080`}
       style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
     >
       {Array.from({ length: count }, (_, i) => {
-        const x0 = random(`${seed}-${i}-x`) * 1840 + 40;
-        const y0 = random(`${seed}-${i}-y`) * 640 + 80;
+        const x0 = random(`${seed}-${i}-x`) * (rx1 - rx0) + rx0;
+        const y0 = random(`${seed}-${i}-y`) * (ry1 - ry0) + ry0;
         const size = 2 + random(`${seed}-${i}-s`) * 3;
         const cycle = Math.round((3 + random(`${seed}-${i}-c`) * 2.4) * fps);
         const phase = random(`${seed}-${i}-p`);
