@@ -12,7 +12,7 @@ import { Scene5 } from "./scenes/Scene5";
 import { Scene6 } from "./scenes/Scene6";
 import { Scene7 } from "./scenes/Scene7";
 import { Scene8 } from "./scenes/Scene8";
-import { BEAT, CLOSING_FADE, S4_BEATS, S7_DISSOLVE, SCENES } from "./timeline";
+import { BEAT, CLOSING_FADE, S4_BEATS, S6_BEATS, S7_BEATS, S7_DISSOLVE, SCENES } from "./timeline";
 
 export const SolarExplainer: React.FC = () => {
   return (
@@ -79,6 +79,21 @@ export const SolarExplainer: React.FC = () => {
           from={S4_BEATS.externalFrom}
           name="P2 chain: loop closes (1038)"
           color="#F4F1EA"
+        />
+        <Marker
+          from={S6_BEATS.axis}
+          name="P3: shared zero axis strokes in (1380)"
+          color="#FFD27A"
+        />
+        <Marker
+          from={S7_BEATS.ledOn}
+          name="P3: hard cut, inverter LED on (1650)"
+          color="#FFC96B"
+        />
+        <Marker
+          from={S7_BEATS.drawFrom}
+          name="P3: amber sine starts drawing (1656)"
+          color="#4FD1E3"
         />
       </Track>
     </>
