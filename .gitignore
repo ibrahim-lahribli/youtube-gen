@@ -30,3 +30,6 @@ production/tmp/
 # Full CC0 source bundle (43 MB, untracked): only selected assets under
 # public/audio/p5/ are branch content (see production/06-audio-design.md).
 public/audio/soundkit-cc0/
+
+# audio-production skill working directory (intermediates, not branch content)
+.audio-production/
