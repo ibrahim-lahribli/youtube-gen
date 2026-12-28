@@ -117,7 +117,7 @@ see the same generator state.
 | Test | Result |
 |---|---|
 | `remotion still` f1200 x3 | byte-identical (sha `694ba6cc…`) |
-| BMP vs PNG tile encoding | decoded stills byte-identical; BMP kept (raw copy beats deflate for incompressible noise, −12 ms/frame) |
+| Tile encoding MIME (review finding P6-02) | an earlier revision asked `toDataURL("image/bmp")` and the cost note credited BMP. Corrected: Chromium's canvas encoder supports only png/jpeg/webp, and the HTML spec falls back to PNG for unsupported types, so the request silently returned PNG (probe: an 8x8 canvas gave byte-identical `image/bmp` and `image/png` data URLs). The code now requests `image/png` explicitly; the f1200 still re-rendered after the change is byte-identical (`694ba6cc7ac67ad4f70a0e0c69bbf3f3594f9083b006b873655fc85b39e60d21`), so no pixel claim above depends on it |
 | `remotion still` vs `--sequence` at default concurrency, frames 1894/1895, both trees | byte-identical (§7.1 matrix) |
 | Per-pixel equation `after == clamp(base + N)` | verified by `.review/p6/additive/scripts/verify_equation.py`, which re-implements hashCode + mulberry32 in Python: **0 mismatched pixels** at f90, f150, f300, f1200, f1750, f2100, f2150 |
 
@@ -189,19 +189,45 @@ crop sheets (`cover/crops-1to1-run3.png`) confirm the diff column is uniform
 across text and background alike. A broad mask would remove grain from the
 picture for no measured gain, so none was added.
 
-### 2.8 Actual rendering cost
+### 2.8 Spatial tile repetition (review finding P6-01)
 
-30-frame window (1200–1229), concurrency 6, same machine:
+`feTile` repeats the 128px noise field, so within one frame the grain is
+exactly periodic. That is a measured characteristic, not an assumed-away one
+(`.review/p6/spatial/spatial.py`, `spatial.json`, `tile-1to1.png`):
+
+| Measure (f90 / f1200 / f2240) | value |
+|---|---|
+| Diff autocorrelation at lags (±128, 0), (0, ±128), (±256, ·), diagonal 128 | 1.0000 / 1.0000 / 1.0000 (exact, by construction) |
+| Control lags 127/129 | ≤ 0.002 |
+| Periodogram line at fx = 1920/128 = 15 (and harmonic 30) | 7× neighboring columns |
+| Viewer-perspective: high-pass correlation at lag 128 inside the dark uniform region | 0.62 / 0.44 / 0.99 (dark share 69–89 %) |
+| Native-resolution 1:1 inspection of adjacent tile cells, ink field and closing field | no visible block seams or lattice; repetition only becomes obvious in the 4×-amplified diff column, which is an analysis view, not a viewer view |
+
+Verdict: the tiling is statistically perfect and visually latent. Single-pixel
+unstructured noise at ±6 codes gives the eye nothing macro to lock onto, and
+the field regenerates every frame, so nothing static survives temporal
+integration. `grain.tile = 128` is kept; raising it is a one-token change if
+the owner ever sees structure the measurements missed. The periodicity is
+listed in known limitations (§10) so a forensic frame-shift test is not
+mistaken for a defect.
+
+### 2.9 Actual rendering cost
+
+30-frame window (1200–1229), concurrency 6, same machine, re-measured once on
+the final code (the P6-02 correction is output-neutral, see §2.4):
 
 ```
 baseline        4.86 s   162 ms/frame   1 378 022 B/frame (PNG)
-grain, PNG tile 8.56 s   285 ms/frame
-grain, BMP tile 8.21 s   274 ms/frame   2 879 118 B/frame (PNG, 2.089x)
+grain (final)   7.90 s   263 ms/frame   2 879 118 B/frame (PNG, 2.089x)
 ```
 
-Net +112 ms/frame (the interim hard-light cost was +93 ms/frame; the additive
-filter is ~20 % slower and that is accepted: correctness over the frame budget,
-and the whole film still renders in well under an hour). Peak
+Two earlier runs of the same final code path (then mislabeled "PNG tile" and
+"BMP tile") measured 8.56 s and 8.21 s; all three straddle 263–285 ms, so the
+recorded 12 ms "BMP win" was run variance on one PNG path and is withdrawn.
+Net cost stands at roughly **+100–120 ms/frame** (the interim hard-light cost
+was +93 ms/frame; the additive filter is ~15–20 % slower and that is accepted:
+correctness over the frame budget, and the whole film still renders in well
+under an hour). Peak
 chrome-headless-shell RSS during the grain window: 1 953 MB vs 1 781 MB
 baseline (+172 MB, the offscreen 1080p RGBA buffer plus tile). PNG sequence
 weight is unchanged in character: 2.089× vs the old 2.09×.
@@ -367,11 +393,12 @@ measured frame by frame (`dissolve-metrics-run3.json`):
 
 Review clips for the owner:
 `.review/p6/dissolve/clips/baseline-run3.mp4` and
-`after-run3.mp4` (46 frames, 30 fps, crf-18 h264; encode weight in §2.8).
-Both decoded clean under media-analysis `integrity` (full decode, PASS) and
-`timing` (no gap, no A/V mismatch) in the interim round; the run3 clips were
-produced by the same encoder path but not re-run through the media-analysis
-gate, which P7 can do cheaply.
+`after-run3.mp4` (46 frames, 30 fps, crf-18 h264; encode weight in §2.9).
+Both run3 clips are now gated through media-analysis themselves
+(`.review/p6/ma-{baseline,after}-run3.json`): `integrity` **PASS** (full
+decode) and `timing` clean (container 1.533 s = 46/30 s, single video stream,
+start 0.0, no gaps; the A/V checks report `not_performed` because the clips are
+video-only by design).
 
 ### 7.1 Frames 1894/1895: resolved as a concurrency-mode divergence, not instability
 
@@ -411,7 +438,7 @@ one comparison.
 
 ### 7.2 Encoding cost
 
-See §2.8: 12.0× → **32.4×** at crf 18 against the interim round. Grain is the
+See §2.9: 12.0× → **32.4×** at crf 18 against the interim round. Grain is the
 film's highest-frequency layer and the encoder pays for it honestly now.
 
 ### 7.3 Human playback review has not happened
@@ -425,18 +452,24 @@ playback review remains OUTSTANDING** (§12).
 
 | Command | Exit | Evidence |
 |---|---|---|
-| `npm run lint` (eslint + tsc) | 0 | after the BMP-tile switch |
-| `npx remotion bundle` | 0 | after the BMP-tile switch; timeline validation runs at module load |
+| `npm run lint` (eslint + tsc) | 0 | after the P6-02 PNG-explicit correction |
+| `npx remotion bundle` | 0 | after the P6-02 correction; timeline validation runs at module load |
 | still x3, sequence x2 (parallel), sequence x2 (serial), both trees | 0 | §7.1 matrix |
 | equation verification, 7 frames | 0 mismatch | `verify_equation.py` |
 | f2249 baseline vs corrected | byte-identical | fade ramp lands on identity |
-| 30-frame window renders, both trees | 0 | §2.8 timings |
+| 30-frame window renders, both trees | 0 | §2.9 timings |
 | dissolve clips encoded | 0 | `clips/{baseline,after}-run3.mp4` |
+| media-analysis `integrity` + `timing` on both run3 clips | 0 | §7; `ma-{baseline,after}-run3.json` |
+| f1200 re-render after the P6-02 code edit | 0 | byte-identical to `694ba6cc7ac6…60d21` (§2.4) |
+| spatial tile audit (P6-01) | n/a | `.review/p6/spatial/spatial.json`, `tile-1to1.png` (§2.8) |
 
 The project has no test runner and no `test` script, so "the relevant tests"
 are `npm run lint`, `npx remotion bundle`, and the timeline validation that
-runs at module load when `src/timeline.ts` is imported by the bundle. Nothing
-stronger was available to run and nothing stronger is claimed.
+runs at module load when `src/timeline.ts` is imported by the bundle. The
+repository also has no GitHub Actions workflows, so PR #6 shows zero remote
+checks: every validation above is local-only and independently rerunnable from
+the commands quoted here. Nothing stronger was available to run and nothing
+stronger is claimed.
 
 No full 75-second render was performed, per brief §7 and §13.
 
@@ -457,8 +490,9 @@ measurement to reopen it from.
    configuration.
 2. Grain temporal independence is not measurable inside the dissolve window
    itself (no static pixels); it is established in adjacent windows.
-3. The run3 dissolve clips were not re-gated through media-analysis (same
-   encoder path as the gated run2 clips).
+3. The grain is exactly 128px-periodic within each frame (§2.8): a
+   forensic shift-and-correlate test can detect the tile, though 1:1
+   inspection of dark uniform fields shows no visible block structure.
 4. Studio-preview parity is argued from code path (same headless shell,
    synchronous `useMemo` tile build) and the still/sequence agreement, not from
    a captured preview screenshot.
