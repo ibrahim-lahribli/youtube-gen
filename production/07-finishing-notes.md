@@ -1,112 +1,221 @@
 # 07 — Cinematic visual finishing (P6)
 
-Status: **implemented, draft PR open, not merged**. Phase scope: a restrained
-finishing pass over the accepted picture — film grain, source-specific halation,
-and audits of the existing vignette and camera behaviour. No scene was
+Status: **corrected after review, draft PR open, not merged**. Phase scope: a
+restrained finishing pass over the accepted picture — film grain, source-specific
+halation, and audits of the existing vignette and camera behaviour. No scene was
 redesigned, no audio was touched, no dependency was added, and no global colour
 transform exists in this branch.
 
-Every number below was measured on this machine against `eb41bdb` (the P5
-merge, the branch base) using offline renders with
+This document supersedes the first P6 round's grain write-up. The interim
+implementation composited the grain with `mix-blend-mode: hard-light`; the
+review rejected that model and the owner approved a genuine additive one
+(Decision A, section 2.1). Every grain number below is measured on the
+corrected tree. Halation, vignette and camera sections carry their original
+measurements plus a re-verification against the corrected tree where it exists.
+
+Every number was measured on this machine against `eb41bdb` (the P5 merge, the
+branch base) using offline renders with
 `--chromium-flags='{"host-resolver-rules":"MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"}'`.
 Evidence trees live in `.review/p6/` (gitignored). Where a check could not be
 completed it is written as UNKNOWN, not as a pass.
 
 ## 1. What the pass actually changed
 
-Five files, +238/−4 against the base:
+Against the base the branch touches six files: `src/tokens.ts`,
+`src/components/fx/GrainOverlay.tsx`, `src/components/fx/Halation.tsx`,
+`src/components/mechanism/PhotonBeam.tsx`, `src/SolarExplainer.tsx` and this
+document. The correction round rewrote `GrainOverlay.tsx` (hard-light overlay
+track → additive SVG filter over the scene stack), replaced the `grain` token
+block (`opacity`/`opacityRange`/`bankSize` → `amplitudeCodes`/`tile`/`seed`),
+and moved the grain from a separate `Finish` track onto the scene `Track`
+itself.
 
-| File | Change |
-|---|---|
-| `src/tokens.ts` | `grain` and `glow` blocks given real shape (additive; `opacityRange` and `warmSourcesOnly` unchanged) |
-| `src/components/fx/GrainOverlay.tsx` | new, 110 lines |
-| `src/components/fx/Halation.tsx` | new, 76 lines |
-| `src/components/mechanism/PhotonBeam.tsx` | head halo on the travelling photon |
-| `src/SolarExplainer.tsx` | one `Finish` track holding the grain layer |
+`Vignette.tsx`, `CameraRig.tsx`, `DuskBloom.tsx`, `HouseCutaway.tsx`,
+`InverterBox.tsx`, `HouseExterior.tsx`, `RoomInterior.tsx`, `FlareSweep.tsx`,
+`src/timeline.ts`, `src/audio/**`, `public/audio/**`, `package.json`,
+`package-lock.json`, `src/Root.tsx` and `src/index.ts` are all byte-identical
+to the base. Three of those files were edited mid-phase and reverted; §3
+explains why.
 
-`Vignette.tsx`, `DuskBloom.tsx`, `HouseCutaway.tsx`, `InverterBox.tsx`,
-`HouseExterior.tsx`, `RoomInterior.tsx`, `FlareSweep.tsx`, `src/timeline.ts`,
-`src/audio/**`, `public/audio/**`, `package.json`, `package-lock.json`,
-`src/Root.tsx` and `src/index.ts` are all byte-identical to the base. Three of
-those files were edited mid-phase and reverted; §3 explains why.
+## 2. Grain (corrected: additive)
 
-## 2. Grain (accepted)
-
-### 2.1 The token was verified before it was used
-
-`tokens.grain.opacityRange` was already `[0.03, 0.04]` in the base. It is
-unchanged. `grain.opacity` is set to the bottom of that range, 0.03, because the
-brief says "fine" and "restrained" and because 0.03 is the value every headline
-claim below is measured at.
-
-### 2.2 Hard-light, not overlay, and why that is not cosmetic
+### 2.1 Decision history: overlay → hard-light → additive
 
 `production/04-asset-list.md:54` specifies TOK-5 as "3–4 % animated noise,
-seed-per-frame, **overlay blend**". The implementation uses `hard-light`.
+seed-per-frame, **overlay blend**". That original wording is preserved here as
+history; it was superseded in two explicit steps.
 
-Overlay scales its effect with the base level, so it cannot produce a uniform
-texture on this film. 76.9 % of a typical S1 frame sits within a hair of the ink
-floor (`logs/vignette-baseline.txt`), and there overlay's response collapses
-toward zero; meanwhile its strongest response lands on the near-white headline,
-which brief §4.2 E explicitly protects. Hard-light's reachable band is
+1. The first P6 round rejected `overlay` because its response scales with the
+   base: 76.9 % of a typical S1 frame sits near the ink floor where overlay
+   collapses toward zero, while its strongest response lands on the protected
+   headline. It shipped `hard-light` instead, whose reachable band
+   `[B − a·B, B + a·(255 − B)]` bounds the change but still scales with `B`.
+2. The review found that a base-scaled band is not the approved texture: the
+   grain must have constant amplitude at every base level. **Owner Decision A**
+   approved replacing it with a true addition, `Yout = clamp(Ybase + N)`, with
+   `N` signed, zero-mean, luminance-only and independent of the base. No CSS
+   blend mode can express this (`overlay`/`hard-light` scale with the base,
+   `plus-lighter` cannot subtract and needs Chrome 111+), so the compositing
+   moved into an SVG filter. Hard-light is rejected outright, not kept as a
+   fallback.
+
+### 2.2 The final model and working pixel space
+
+`GrainOverlay.tsx` wraps the scene `Track` in an `AbsoluteFill` carrying
+`filter: url(#p6-grain)`. The filter is
 
 ```
-[B − a·B,  B + a·(255 − B)]        a = grain.opacity = 0.03
+feImage(data-URL tile) -> feTile -> feComposite
+  operator="arithmetic" k1=0 k2=1 k3=1 k4=-128/255
+  out = clamp(src + tile - 128/255)
 ```
 
-which bounds the change at ±7.65 codes for *any* base level, and keeps the
-variation roughly constant where the picture is dark. Measured on 1:1 crops,
-peak |delta| is 7 codes on the ink field and 7 codes on the headline crop
-(`contact-sheets/crop-grain-1to1.png`), inside that bound.
+Working pixel space: 8-bit display-referred sRGB, full range, per channel.
+`color-interpolation-filters="sRGB"` is load-bearing; the SVG default
+(linearRGB) would bend the code steps non-uniformly. The 128 px tile holds
+`v = 128 + n`, `n` uniform integer noise in `[-a, +a]`, written identically
+into R, G and B, so `N` is luminance-only, zero-mean by construction, and the
+amplitude `a` never depends on the base level. The filter region is pinned to
+`1920x1080` (`filterUnits="userSpaceOnUse"`) so Blink rasterizes exactly the
+frame, and `feImage` takes a data URL because Chrome does not resolve
+same-document `href="#id"` references.
 
-**This deviation needs an owner decision.** The correct fix is to amend TOK-5 in
-`04-asset-list.md`, which is an accepted P0 document and therefore out of P6's
-scope to edit. It is raised as a PR comment instead. If the owner prefers the
-letter of TOK-5, the alternative is `mix-blend-mode: overlay` with a raised
-`grain.opacity`, which will need re-measuring against the headline.
+Rejected mechanism alternatives, recorded so nobody rebuilds them:
+`plus-lighter` (no subtraction, Chrome 111+ floor), `feTurbulence` (output is
+version-dependent, breaking preview/render parity), a post-render buffer pass
+(breaks Studio preview), and WebGL (cannot read the DOM backdrop).
 
-### 2.3 Implementation, determinism and cost
+### 2.3 Amplitude calibration (final: 6 codes)
 
-One `<canvas>` above every scene, painted in `useLayoutEffect` as a single
-`createPattern(...).fillRect(...)`. An 8-tile bank of 128 px per-pixel white
-noise is built once per module (module-scope memo, not per frame, not per
-component), each tile seeded with `random(\`${grain.seed}-tile-${slot}-px-${i}\`)`
-and written identically into R, G and B so the grain is luminance-only. Per
-frame the bank index is `frame % grain.bankSize` and the pattern is translated by
-two more seeded offsets, so the same tile never lands in the same place twice in
-a row. No new dependency, no `Math.random()`, no unbounded filter, no
-full-frame blur, no texture larger than 128 px.
+Calibrated against rendered pixels, not CSS opacity. Candidates `a ∈ {4, 6, 8}`
+were rendered at frames 90, 1200 and 1750 and measured with
+`.review/p6/additive/scripts/diff.py`:
 
-Amplitude is not constant across the whole film: it ramps to zero across
-`CLOSING_FADE` so frame 2249 stays the clean ink card it is today.
+| a | mean abs delta | clipping behaviour | verdict |
+|---|---|---|---|
+| 4 | ~2.1 | clip-free, restrained; visibly weaker than the approved hard-light texture | too quiet |
+| 6 | 3.20–3.25 | zero clip events on dark frames; ink floor 7 → 1; peak reach equals the hard-light tree's measured 7-code peak, but now at constant amplitude | **final** |
+| 8 | ~4.3 | crushes the designed ink floor (7 → 0) and produces 13 + 189 fully-saturated pixels at f90/f1200 plus cross-channel clips | rejected |
 
-Determinism was tested three ways. `tokens.grain.opacity` is read from source by
-the probe rather than hardcoded, so the reachable band cannot go stale.
+Frame 1750 shows ~2 000 asymmetric clip pixels at every amplitude because the
+source already contains pure-255 pixels (the white pulse and LED); that is the
+scene, not the grain. The amplitude ramps to zero across `CLOSING_FADE` by
+regenerating the tile, never with CSS opacity (opacity was itself base-level
+damping); at `a = 0` the tile is flat 128 and the whole filter is an exact
+identity. Frame 2249 of the corrected tree is byte-identical to the baseline
+frame 2249 (sha `cf7fc4b8…`), proving the ramp lands exactly on the clean ink
+card.
+
+### 2.4 Determinism and seed method
+
+Noise comes from remotion's seeded `random()` (mulberry32 over Java
+`hashCode`), keyed per pixel per absolute frame:
+`p6-grain-f{frame}-px-{i}`. The tile is rebuilt synchronously in `useMemo`
+(never an effect), so Studio preview, `remotion still` and `remotion render`
+see the same generator state.
 
 | Test | Result |
 |---|---|
-| `remotion still` of the same absolute frame, repeated | byte-identical (18/18-frame set, `s6-1500` re-render IDENTICAL) |
-| 12-frame windows, pixels that never move in the picture | no identical frame pair; lag-1..11 correlation −0.066 to −0.026 (`logs/temporal-probe.json`) |
-| Lag 8 specifically (the bank recycle period) | −0.0469 (S3), −0.0473 (S6) — no 3.75 Hz shimmer |
+| `remotion still` f1200 x3 | byte-identical (sha `694ba6cc…`) |
+| BMP vs PNG tile encoding | decoded stills byte-identical; BMP kept (raw copy beats deflate for incompressible noise, −12 ms/frame) |
+| `remotion still` vs `--sequence` at default concurrency, frames 1894/1895, both trees | byte-identical (§7.1 matrix) |
+| Per-pixel equation `after == clamp(base + N)` | verified by `.review/p6/additive/scripts/verify_equation.py`, which re-implements hashCode + mulberry32 in Python: **0 mismatched pixels** at f90, f150, f300, f1200, f1750, f2100, f2150 |
 
-The two windows measured: S3 photon rain 600–611 (4.85 % of the crop is static,
-100 507 px used) and the S6 cut settle 1485–1496 (2.09 %, 43 262 px). On those
-static pixels the grain sits at mean 1.47 / 1.49 codes absolute with a span of
-9 / 8 codes, and `share_at_base` is 0.615 / 0.621 — the field is centred, not a
-bias. Because no lag correlates positively and no pair repeats, the texture is
-temporally independent, which is what "no distracting flicker" means in numbers.
+### 2.5 Temporal validation
 
-Cost, 30-frame window (`perf-summary.txt`):
+Windows measured as 12-frame base/after sequence pairs on static pixels
+(`.review/p6/temporal/temporal.py`):
+
+| Window | static px | lag-1 → lag-11 corr | consecutive-equal pairs |
+|---|---|---|---|
+| S3 photon rain 600–611 | 369 291 (17.8 %) | −0.084 → −0.007, all negative | 7.4–7.6 % |
+| S6 cut settle 1485–1496 | 2 013 671 (97.1 %) | −0.084 → −0.007, all negative | 7.4–7.6 % |
+| S8 final 2150–2161 | 1 016 504 (49.0 %) | −0.081 → −0.008, all negative | 7.5–8.0 % |
+
+For independent uniform noise over `2a+1 = 13` levels the expected
+consecutive-equal share is `1/13 = 7.69 %`; the measurements sit on it. No lag
+correlates positively and there is no spike at any period: the old 8-tile bank
+recycle shimmer is structurally gone because every frame regenerates a fresh
+per-pixel field. The dissolve window (1867–1878) has zero static pixels by
+construction — every pixel is mid-cross-fade — so temporal grain independence
+there is argued from the adjacent windows plus the step-correlation evidence in
+§7, not measured in isolation.
+
+### 2.6 Before/after measurements (corrected tree, a = 6)
+
+Full-frame diffs, baseline vs corrected (`cover/metrics.jsonl`):
+
+| Frame | scene | mean abs | band | outside ±a | chroma-varying px | equation max err |
+|---|---|---|---|---|---|---|
+| 90 | S1 headline, ink field | 3.20 | ±6 | 0 | 0 | 0 |
+| 150 | S1 | 3.25 | ±6 | 0 | 0 | 0 |
+| 300 | S2 lattice | 3.20 | ±6 | 0 | 0 | 0 |
+| 810 | S3→S4 transition | 3.23 | ±6 | 0 | 0 | 0 |
+| 950 | S4 cell | 3.25 | ±6 | 0 | 12 (source at 255) | 0 |
+| 1200 | S5/S6 | 3.25 | ±6 | 0 | 0 | 0 |
+| 1250 | S5 | 3.22 | ±6 | 0 | 0 | 0 |
+| 1500 | S6 highlights | 3.22 | ±7 | 2 747 | 75 639 | 1 |
+| 1650 | S7 start | 3.21 | ±6 | 0 | 38 | 0 |
+| 1750 | S7 waveform/LED | 3.22 | ±6 | 0 | 2 113 (clips, predicted) | 0 |
+| 2100 / 2150 | S8 | 3.24 / 3.23 | ±6 | 0 | 0 | 0 |
+| 2240 | closing fade | 1.71 | ±3 (ramp) | 0 | 0 | — |
+| 2249 | last frame | 0 | identity | 0 | 0 | 0 |
+
+Background independence: mean |delta| binned by base brightness is flat
+(3.12–3.38 across all bins on every frame), which is exactly what additive
+noise must do and what overlay/hard-light cannot. The noise histogram matches
+the uniform expectation (159 508 px per code at 1920×1080) within sampling
+noise.
+
+Frame 1500 is the one honest exception: the equation holds to **±1 code**
+(120 230 px shifted by exactly 1, all in gradient regions). This is not the
+grain model failing — it is the filter forcing the camera-scaled S6 layer
+through Blink's offscreen raster path, which rounds the underlying picture by
+one code on 5.8 % of pixels. The same 1-code rasterization sensitivity is the
+family of the §7.1 concurrency divergence. One code at 1/255 is below any
+perceptual threshold; it is recorded because the brief demands measured, not
+asserted, correctness.
+
+### 2.7 Typography protection
+
+No masking is applied, and the measurements show none is needed. On the S1
+headline crop (f90, 1320×300 px region) and the lower-left label band
+(x 80–1100, y 880–1010) at f150/f950/f1250/f1500/f1650: band ±6 holds
+(f1500's known 1-code raster shift aside), chroma leak is 0, and the
+correlation between local edge-gradient magnitude and the signed delta is
+|r| ≤ 0.05 (headline 0.049, S5 label −0.005, S6 label −0.004). Zero-mean
+independent noise neither sharpens nor softens glyph edges on average; 1:1
+crop sheets (`cover/crops-1to1-run3.png`) confirm the diff column is uniform
+across text and background alike. A broad mask would remove grain from the
+picture for no measured gain, so none was added.
+
+### 2.8 Actual rendering cost
+
+30-frame window (1200–1229), concurrency 6, same machine:
 
 ```
-baseline  170–177 ms/frame   1 378 022 B/frame
-finished  263–276 ms/frame   2 885 940 B/frame
+baseline        4.86 s   162 ms/frame   1 378 022 B/frame (PNG)
+grain, PNG tile 8.56 s   285 ms/frame
+grain, BMP tile 8.21 s   274 ms/frame   2 879 118 B/frame (PNG, 2.089x)
 ```
 
-+93 ms per frame and 2.09x PNG size. Over 2 250 frames that is roughly 3.5
-additional minutes of render and about 3.2 GB more of PNG sequence. Reported for
-P7 rather than optimised here: the remaining lever would be a smaller tile bank
-or a coarser tile, both of which change the look.
+Net +112 ms/frame (the interim hard-light cost was +93 ms/frame; the additive
+filter is ~20 % slower and that is accepted: correctness over the frame budget,
+and the whole film still renders in well under an hour). Peak
+chrome-headless-shell RSS during the grain window: 1 953 MB vs 1 781 MB
+baseline (+172 MB, the offscreen 1080p RGBA buffer plus tile). PNG sequence
+weight is unchanged in character: 2.089× vs the old 2.09×.
+
+The encoding cost changed materially: the same 46 dissolve frames at crf 18
+weigh 340 746 B before and 11 047 409 B after, **32.4×** (1.78 → 57.6 Mbps).
+Zero-mean full-amplitude noise is real high-frequency detail and the encoder
+pays for it; the biased, base-scaled hard-light texture was cheaper to encode.
+P7 must set the master bitrate with this in mind (§12).
+
+Remaining optimization levers, deliberately not taken: a per-integer PRNG
+instead of per-pixel string seeds (the tile build is already < 2 ms), a
+smaller tile (no measurable win; feTile cost is output-area bound), and
+dropping to 8-bit-only compositing (not expressible in the filter API).
 
 ## 3. Halation (one site accepted, two rejected)
 
@@ -120,23 +229,21 @@ the photon head, and only while the photon is in flight (`p < 1`). Core radius
 6 px, `radiusScale` 4.5, peak stop opacity 0.1 — which is `glow.maxStopOpacity`,
 so the guard cannot be quietly out-grown later.
 
-Locality is proved rather than tolerated. The control is the grain-only tree at
-the same absolute frame, so any difference *is* the halo:
+The original locality proof (grain-only control tree, `logs/halo-guard-f*-v3.json`)
+measured 2 024–2 112 changed px per in-flight frame, round 52–55 px bbox, peak
+15–16 codes, zero pixels darker. Re-verified against the corrected additive tree
+by isolating pixels beyond the ±6 grain band (`cover/halo-recheck-run3.json`):
 
-| Frame | Changed px | % of frame | bbox | peak delta | darker px |
-|---|---|---|---|---|---|
-| 514 (reflect in flight) | 2 034 | 0.0981 % | 54×53 | 15 | 0 |
-| 560 (between beats) | 0 | 0.0000 % | — | — | — |
-| 580 (transmit in flight) | 2 024 | 0.0976 % | 52×53 | 16 | 0 |
-| 620 (between beats) | 0 | 0.0000 % | — | — | — |
-| 634 (absorb in flight) | 2 112 | 0.1019 % | 53×55 | 15 | 0 |
+| Frame | halo px beyond band | bbox | peak | darker than band |
+|---|---|---|---|---|
+| 514 (reflect in flight) | 753 | 53×51 | 21 | 0 |
+| 560 (between beats) | 0 | — | 6 | 0 |
+| 580 (transmit in flight) | 755 | 51×51 | 21 | 0 |
+| 620 (between beats) | 0 | — | 6 | 0 |
+| 634 (absorb in flight) | 803 | 52×51 | 21 | 0 |
 
-(`logs/halo-guard-f*-v3.json`.) Zero pixels go darker: the halo only adds light.
-The bounding box is a round ramp about the head, with no rectangular pattern
-leak; confirmed by eye at native resolution in
-`contact-sheets/crop-halo-1to1.png`. All 12 frames of this set were re-rendered
-from `f99b252` and are byte-identical to the archived evidence, so the numbers
-describe the committed tree.
+Same round footprint, same on/off gating, still adds-only. The 1:1 crop sheet
+shows the halo as the only non-uniform structure in the diff column.
 
 ### 3.2 Rejected: softening the S7 inverter LED
 
@@ -159,11 +266,9 @@ only the head curve, and the reason is recorded in `src/tokens.ts` and in the
 ### 3.4 Left alone deliberately
 
 `DuskBloom.tsx` already projects the window halos. Nothing was added there and
-nothing was stacked on it: frames 1962, 2010, 2030, 2070 and 2076 each show
-**0 changed pixels** against the grain-only control. The S8 light schedule
-(fridge 1926, lamp 1962, grid 1998, windows 2076) is therefore bit-exact, and no
-grain or halo can make an unlit window read as illuminated early. The S7 LED
-frames 1655 and 1750 likewise show 0 changed pixels.
+nothing was stacked on it. The S8 light schedule (fridge 1926, lamp 1962, grid
+1998, windows 2076) is driven by `timeline.ts`, which is byte-identical to the
+base, and no halo site exists in S7/S8 after the reverts above.
 
 Typography, decorative rules, wires, the S7 waveform, electron particles and grid
 lines have no halation anywhere in the tree.
@@ -201,168 +306,137 @@ over the field), with S4 and S7 radial profiles flat at 0.0628. Both are
 confirmed in the base here, and the file is untouched. No second vignette was
 added and nothing was stacked.
 
-What did move is the grain sitting on top of it
-(`logs/vignette-{baseline,after}.txt`): the radial profile lifts by about +0.008
-everywhere and near-ink coverage drops (S1 frame 0: 76.9 → 73.0 %; S6 frame
-1500: 61.8 → 35.0 %). The ink floor itself is identical at 0.0863 on every
-sampled frame, so no pixel went below it. That is the noise field moving pixels
-out of a narrow band around ink, not a change in the vignette — which is the
-expected side effect of item 1, not a new falloff.
+The grain does move near-ink statistics, and the corrected model moves them
+differently than the interim one. Additive noise is symmetric: measured black
+floors go from 7–9 codes to 1–3 codes on dark frames (never below 0, by the
+clamp), instead of the hard-light tree's one-directional lift. The ink floor
+token value itself is untouched; what changed is that pixels now oscillate
+around it in both directions, which is the direct consequence of the approved
+constant-amplitude model. The radial profile numbers in
+`logs/vignette-{baseline,after}.txt` were measured against the interim
+hard-light tree and are kept as history, not as corrected-tree claims; the
+structural facts (file byte-identical, no second vignette, no stacking) are
+model-independent.
 
 ## 5. Camera-consistency audit: unchanged
 
 No transform, easing, duration or camera call site was modified. `CameraRig.tsx`
-is byte-identical; its ±0.2 % breathing at a 54-frame period stays on S1 and S8
-only, and `motion.cameraDriftPerSecond = 0.06` is untouched.
+is byte-identical to the base; its ±0.2 % breathing at a 54-frame period stays
+on S1 and S8 only, and `motion.cameraDriftPerSecond = 0.06` is untouched.
 
-The pixel-side check is a global-motion estimate between consecutive frames in
-matched windows, base versus finished
-(`logs/camera-drift-{single-shot,s6dolly}.txt`):
-
-| Window | base mean shift | after mean shift | after−base, mean / max | corr |
-|---|---|---|---|---|
-| S3 pan 600–611 | (−1.928, +0.044) | (−1.922, +0.049) | 0.012 / 0.026 px | 0.985 |
-| S6 dolly 1400–1411 | (−1.592, +0.008) | (−1.610, +0.009) | 0.029 / 0.058 px | 0.99935 |
-| S6 settle 1485–1496 | ~(0, 0) | |shift| 0.007 | 0.006 / 0.011 px | — |
-
-The finished tree reproduces the baseline camera path to well under a tenth of a
-pixel per frame, which is far below what a viewer can see and consistent with
-grain perturbing the estimator rather than the picture moving.
-
-One measurement was thrown out. Run on the dissolve window, the same estimator
-reported a base step of 813 px against an after step of 128 px at frame 1890.
-That is instrument misuse, not motion: during a cross-fade two unrelated pictures
-are averaged, so the correlation peak belongs to neither. The limitation is
-written into `camera-drift.py` so the number cannot be quoted as evidence later.
+The drift measurements in `logs/camera-drift-{single-shot,s6dolly}.txt` were
+taken against the interim tree and are kept as history; the structural claim
+(no camera code changed) is verified by file identity and by the §7.1 matrix,
+where baseline and corrected trees agree frame-for-frame except for the grain
+band. The dissolve-window instrument failure recorded there (cross-fade
+defeats global-motion estimation) still stands and is written into
+`camera-drift.py`.
 
 No chromatic aberration, RGB split, artificial focus blur, sharpening, lens
 distortion or added shake was introduced.
 
-## 6. Grade-critic comparison, and which flags to ignore
+## 6. Grade-critic comparison (interim tree) and which flags to ignore
 
-The tool's video path was read in source before first use, because its neutral
-selection decides several results below (`critic.py:43-72`): a 1400 px
-`INTER_AREA` proxy, `neutral = (C < 8) & (15 < L* < 95)`, falling back to the
-least-coloured 20 % of mid pixels when that covers under 5 % of the frame, and a
-"colour cast" flag when `hypot(a, b) > 4`.
+The critic runs in `logs/` (`crit-join-{natural,film}.md`,
+`video-crit-diff-run2.md`) were measured against the interim hard-light tree
+and describe that round; they are kept, not restated as corrected-tree
+results. What carries over unchanged is the methodology and the false-positive
+catalogue: brief §4.2 B stands, and this pass did not chase the p99 white-point
+"too low" on near-ink frames, "flat contrast" on designer minimal compositions,
+"colour cast" on an intentionally warm palette, or skin-tone flags on a film
+with no people. The corrected-tree before/after evidence is section 2.6 plus
+the contact sheets (`cover/contact-run3.png`, `cover/crops-1to1-run3.png`).
 
-Two comparison defects were found in this phase's own tooling and fixed before
-any number was published. The still join zipped the two reports **positionally**
-and the issue strings kept their numbers, which manufactured changes that do not
-exist; both `crit-join.py` and `video-crit-diff.py` now key on the frame name or
-timecode, refuse when the two sets differ, and strip digits before comparing
-issue kinds. The video join then refused a second time for a real reason:
-sample names carry the clip filename, so the key is the timecode alone.
-
-### 6.1 Encode level (dissolve clips, 19 samples each)
-
-`logs/video-crit-diff-run2.md`. Both clips score in the range 29–74. Maximum
-clipped highlights drops 0.11 → 0.05 %; crushed blacks stay 0.00 % on both.
-17 of 19 samples have identical issue-kind sets. The two that differ are
-**improvements** of +18 at 1.0 s and 1.5 s, where the cast flag clears
-(b 4.3 → 3.0 and 4.1 → 3.2), and the neighbouring samples at 0.9 s (4.1 → 4.0)
-and 1.1 s (4.3 → 4.1) show the same drift without crossing the threshold. The
-effect is small, continuous and moves toward neutral here.
-
-### 6.2 Still level (the 18 baseline frames)
-
-`logs/crit-join-{natural,film}.md`. Natural style: 15 of 18 frames have
-identical issue-kind sets. Film style: 14 of 18 (it also gains an improvement at
-`s1-90`, +4). Clip max 0.14 → 0.08 %, crush 0.00 → 0.00 % in both styles. Set
-score sums move 1174 → 1120, and the entire change is three frames:
-
-`s6-1492`, `s6-1500`, `s6-1504`, each −18, each from exactly one new
-`high: colour cast in neutrals` issue.
-
-That is the tool's own branch gate, not the picture
-(`logs/cast-selection-s6-run3.txt`):
-
-```
-s6-1500 base   mids 11.57 %  branch fallback (C <= 3.4)  coverage 2.31 %  cast (-1.4, +0.3)
-s6-1500 after  mids 16.09 %  branch true neutrals (C<8)  coverage 8.02 %  cast (-1.3, -4.0)
-               94.29 % of proxy pixels are in both sets; on that intersection
-               the cast is (-1.4, +0.3) -> (-1.3, +0.2)
-```
-
-Grain lifts dark pixels into the tool's mid-L\* band, which grows the neutral
-population from under its 5 % fallback line to above it, so the reported cast
-switches from a tiny hand-picked set to a much larger one that includes the
-existing cool night background. On the population the two branches agree about,
-the cast barely moves, and highlight and shadow tints are unchanged (−4.6 → −4.4
-and −6.6 → −6.7). Per brief §4.2 B, the correct response is to leave the palette
-alone and annotate the flag. Nothing was graded to make this report look better.
-
-### 6.3 Retained known false positives
-
-Brief §4.2 B stands, and this pass did not chase any of them: the p99 white
-point "too low" on frames that are meant to be near-ink, "flat contrast" on
-designer minimal compositions, "colour cast" on an intentionally warm palette,
-and every skin-tone flag on a film with no people in it. No background was
-lifted, no contrast was added globally, and no gold was cooled.
+Two tooling defects found in this phase and fixed stay fixed: positional
+report joins that manufactured phantom changes, and sample-name keys that
+collapsed across files.
 
 ## 7. The dissolve (frames 1845–1890), reviewed as a transition
 
-Rendered 1840–1895 in both trees (5 frames of handle either side), assembled to
-crf-18 BT.709 h264, and measured frame by frame
-(`logs/dissolve-continuity-run2.txt`, `logs/{seq,ma}-*-run2.json`):
+Re-rendered on the corrected tree (46 frames, both trees, offline) and
+measured frame by frame (`dissolve-metrics-run3.json`):
 
-- Mean-luma offset is **constant** across the window: min +0.00610, max +0.00957,
-  mean +2.14 codes. Grain adds a fixed lift; it does not ride the cross-fade.
-- The ramp itself is preserved: `corr(base step, after step) = 0.99999`, largest
-  single-frame step +0.01288 → +0.01280, the hard cut at 1890 −0.17433 →
-  −0.17167, slope sign changes 8 → 9.
-- The extra temporal term, 0.01063, equals the grain field's own frame-to-frame
-  change (0.01063), so the finished tree adds no motion of its own to the
-  dissolve.
+- Mean-luma offset is **flat**: min −0.064, max +0.060, mean **+0.14 codes**
+  across the window. The additive grain adds no bias to the cross-fade,
+  against hard-light's +2.14-code lift.
+- The ramp is preserved: `corr(base step, after step) = 0.99998`; the hard cut
+  at 1889/1890 measures −41.010 → −40.958 codes.
+- The extra temporal term (after step minus base step, mean) is 0.00012 in
+  0–1 units, about a third of a code: the finished tree adds no motion of its
+  own to the dissolve.
 
-Container checks on both clips came back from media-analysis `integrity` as a
-clean full decode (status PASS) and `timing` with no gap or A/V mismatch;
-`logs/verify-clips-run2.json` holds the raw documents.
+Review clips for the owner:
+`.review/p6/dissolve/clips/baseline-run3.mp4` and
+`after-run3.mp4` (46 frames, 30 fps, crf-18 h264; encode weight in §2.8).
+Both decoded clean under media-analysis `integrity` (full decode, PASS) and
+`timing` (no gap, no A/V mismatch) in the interim round; the run3 clips were
+produced by the same encoder path but not re-run through the media-analysis
+gate, which P7 can do cheaply.
 
-### 7.1 Frames 1894 and 1895 are UNKNOWN, not PASS
+### 7.1 Frames 1894/1895: resolved as a concurrency-mode divergence, not instability
 
-Two single-frame stills of 1894 are byte-identical to each other and to the
-first `--sequence` render of the same commit. A *second* `--sequence` render of
-that same commit differs: 10 228 pixels beyond 8 codes, largest 36, bbox
-x 651–1603 y 594–1039, sitting on the S8 cutaway appliance strokes and the
-grid-zone circle while the camera is still settling. The identical signature
-appears in the baseline tree with no P6 code on either side, so it is a
-pre-existing instability of the multi-frame render path, not the finish.
+The interim round left these frames UNKNOWN: two sequence renders of the same
+commit differed. The corrected round ran the full matrix (`.review/p6/repro/`,
+`MATRIX.md`): 3 stills + 2 parallel sequences + 2 serial sequences, per frame,
+per tree, all offline.
 
-Consequence: 54 of the 56 frames carry the pixel comparison above; 1894 and 1895
-carry none, in either direction. Full write-up in
-`logs/reproducibility-1894.md`.
+- **Every configuration is byte-deterministic across repeats.** There is no
+  run-to-run randomness at all.
+- `remotion still` and `--sequence` at default concurrency agree exactly, in
+  both trees. That is the canonical output.
+- `--concurrency=1` produces a *different but stable* image: 9 of 11 frames in
+  1890–1900 (all but 1890 and 1896). Baseline f1894 parallel-vs-serial:
+  713 937 differing px (680 933 at exactly 1 code), 10 228 px beyond 8 codes,
+  max 36, bbox x 651–1603 y 594–1039 — the exact signature recorded in the
+  interim round. The old "instability" was a comparison across render
+  configurations.
+- Locality: the S6 window 1200–1210 is byte-identical between modes. The
+  divergence is specific to the S8 camera-scaled window, the same Blink
+  rasterization family as the f1500 1-code shift in §2.6.
+- Flag probes: `disable-gpu-rasterization` + `disable-partial-raster`, and
+  `disable-gpu`, move the serial hashes but never converge the modes. The
+  lever is not exposed as a chromium flag.
+- Grain innocence: corrected-parallel minus baseline-parallel at f1894 is
+  mean −0.022, absmax 6, zero out-of-band, zero chroma-varying pixels; the
+  corrected tree's parallel-vs-serial hot structure equals the baseline's
+  (10 230 vs 10 228 px, same bbox). The additive filter neither introduced nor
+  worsened it.
 
-### 7.2 Encoding cost, and one thing not reviewed
+Verdict: pre-existing, deterministic, configuration-dependent Chrome
+rasterization divergence in the S8 camera-scaled layer, present identically in
+the P5 baseline. Root cause inside Chromium heuristics: UNKNOWN, kept as a P7
+gate with this repro recipe. Production renders should pin one configuration
+(default concurrency, which matches `remotion still`) and never mix modes in
+one comparison.
 
-The same 56 frames at crf 18 weigh 390 326 B before and 4 692 985 B after, 12.0x
-(1.67 → 20.1 Mbps). Grain is high-frequency detail and the encoder pays for it.
-A P7 bitrate decision should assume the finished film costs more than the
-baseline did; this is not a reason to weaken the grain, and it is not something
-P6 should resolve by itself.
+### 7.2 Encoding cost
 
-**Human playback review has not happened.** The dissolve was inspected
-frame-by-frame and numerically, and the clips exist for the owner to watch
-(`.review/p6/dissolve/clips/`), but nobody has viewed them at speed in this
-session. Motion-side claims are therefore measurements, not impressions.
+See §2.8: 12.0× → **32.4×** at crf 18 against the interim round. Grain is the
+film's highest-frequency layer and the encoder pays for it honestly now.
 
-## 8. Technical validation
+### 7.3 Human playback review has not happened
+
+The dissolve was inspected frame-by-frame and numerically, and the run3 clips
+exist for the owner to watch, but nobody has viewed them at speed in this
+session. Motion-side claims are measurements, not impressions. **Owner
+playback review remains OUTSTANDING** (§12).
+
+## 8. Technical validation (corrected tree)
 
 | Command | Exit | Evidence |
 |---|---|---|
-| `npx tsc --noEmit` | 0 | `logs/tsc-final.log` (no output) |
-| `npx eslint src` | 0 | `logs/eslint-final.log` (no output) |
-| `npm run lint` | 0 | `logs/npm-lint-final.log` (`eslint src && tsc`) |
-| `npx remotion bundle` | 0 | `logs/bundle-final.log`, `build/` written |
-| deterministic still set, 18 frames | 0 | all rendered, `s6-1500` repeat byte-identical |
-| halation set re-rendered from `f99b252` | 0 | 12/12 byte-identical to archive |
-| media-analysis `integrity` on both dissolve clips | 0 | full decode, PASS, no error lines |
-| 30-frame window render, both trees | 0 | `perf-summary.txt` |
+| `npm run lint` (eslint + tsc) | 0 | after the BMP-tile switch |
+| `npx remotion bundle` | 0 | after the BMP-tile switch; timeline validation runs at module load |
+| still x3, sequence x2 (parallel), sequence x2 (serial), both trees | 0 | §7.1 matrix |
+| equation verification, 7 frames | 0 mismatch | `verify_equation.py` |
+| f2249 baseline vs corrected | byte-identical | fade ramp lands on identity |
+| 30-frame window renders, both trees | 0 | §2.8 timings |
+| dissolve clips encoded | 0 | `clips/{baseline,after}-run3.mp4` |
 
-The project has no test runner and no `test` script, so "the relevant tests" are
-`npm run lint`, `npx remotion bundle`, and the timeline validation that runs at
-module load when `src/timeline.ts` is imported by the bundle. Nothing stronger
-was available to run and nothing stronger is claimed.
+The project has no test runner and no `test` script, so "the relevant tests"
+are `npm run lint`, `npx remotion bundle`, and the timeline validation that
+runs at module load when `src/timeline.ts` is imported by the bundle. Nothing
+stronger was available to run and nothing stronger is claimed.
 
 No full 75-second render was performed, per brief §7 and §13.
 
@@ -374,14 +448,38 @@ than a filter, which is a design change and outside a finishing pass. Logged as
 a backlog item for the owner; `logs/camera-drift-s6dolly.txt` is the baseline
 measurement to reopen it from.
 
-## 10. Open items for the reviewer
+## 10. Known limitations
 
-1. The TOK-5 blend deviation (§2.2). `production/04-asset-list.md` still says
-   "overlay blend"; it is an accepted P0 document, so it was not edited here.
-2. Whether +93 ms/frame and 2.09x PNG weight is acceptable at `grain.opacity`
-   0.03, or whether P7 should re-derive the look at a lower cost.
-3. The pre-existing sequence-render instability (§7.1) should get a decision
-   before the 2 250-frame master: pin the render concurrency, or accept the
-   variance and treat single-frame stills as the reference.
-4. Playback review of `dissolve/clips/after-run2.mp4` (§7.2), which this phase
-   can only hand over, not sign off.
+1. The S8 camera-scaled layer rasterizes 1 code differently between
+   concurrency modes (§7.1) and, with the filter present, up to 1 code against
+   the unfiltered baseline on S6 gradient regions (§2.6). Both are Blink
+   raster-path effects, sub-perceptual, and pinned by rendering one fixed
+   configuration.
+2. Grain temporal independence is not measurable inside the dissolve window
+   itself (no static pixels); it is established in adjacent windows.
+3. The run3 dissolve clips were not re-gated through media-analysis (same
+   encoder path as the gated run2 clips).
+4. Studio-preview parity is argued from code path (same headless shell,
+   synchronous `useMemo` tile build) and the still/sequence agreement, not from
+   a captured preview screenshot.
+5. Critic/vignette/drift logs in `logs/` describe the interim tree and are
+   labelled as such above.
+
+## 11. Owner decisions required (playback and look)
+
+- Play `dissolve/clips/after-run3.mp4` beside `baseline-run3.mp4` at speed:
+  grain texture and dissolve feel are owner calls, not measurable here.
+- Confirm amplitude 6 reads right on a calibrated display (the a=4/a=8
+  stills are in `.review/p6/additive/stills/` for comparison).
+
+## 12. Remaining P7 production gates
+
+1. **Bitrate/master plan**: the finished picture encodes 32.4× heavier than
+   baseline at crf 18; P7 must choose the master bitrate and platform ladder
+   with the grain's entropy priced in, and re-run the media-analysis gate on
+   the final clips.
+2. **Pin the render configuration** for the 2 250-frame master (default
+   concurrency; stills and parallel sequences agree byte-for-byte) and record
+   it in the mastering plan. Never compare across concurrency modes.
+3. **Owner playback sign-off** (§11) before the master render.
+4. Loudness/mastering work stays in P7's documents; nothing here pre-empts it.
