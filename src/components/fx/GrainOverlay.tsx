@@ -24,7 +24,9 @@
 // Chromium build, so Studio preview, `remotion still` and `remotion render`
 // paint identical pixels. A fresh per-pixel noise field every frame also
 // decorrelates consecutive frames without the old 8-tile bank, so no bank
-// period can survive as shimmer.
+// period can survive as shimmer. Within one frame feTile repeats the
+// grain.tile-sized field; that spatial periodicity is measured, not assumed
+// away, in production/07-finishing-notes.md.
 //
 // Amplitude ramps to zero across CLOSING_FADE by regenerating the tile, not
 // with CSS opacity (opacity was itself base-level damping). At a = 0 the tile
@@ -99,9 +101,15 @@ const buildTile = (frame: number): string => {
   }
   ctx.putImageData(image, 0, 0);
   cachedFrame = frame;
-  // BMP, not PNG: random bytes are incompressible, so PNG's deflate pass is
-  // pure encode cost for identical decoded pixels; BMP is a raw header copy.
-  cachedHref = tileCanvas.toDataURL("image/bmp");
+  // Explicit PNG. An earlier revision asked for image/bmp to skip PNG's
+  // deflate pass, but Chromium's canvas encoder supports only png/jpeg/webp,
+  // and the HTML spec falls back to PNG for unsupported types, so the bmp
+  // request silently returned PNG (verified in the render browser: an 8x8
+  // canvas gave byte-identical image/bmp and image/png data URLs). Asking
+  // for the real format removes the misleading literal; tile pixels are
+  // lossless either way, so rendered frames are byte-identical before and
+  // after this change.
+  cachedHref = tileCanvas.toDataURL("image/png");
   return cachedHref;
 };
 
