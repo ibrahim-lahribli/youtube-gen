@@ -31,9 +31,12 @@ Nothing in `.review/p7/` is committed (`.review/` is gitignored by design,
 | Baseline meaning | `Merge pull request #5 from ibrahim-lahribli/feature/p5-audio` — the authoritative P5 merge | `git log -1 --format=%B eb41bdb` |
 | Ancestry | `eb41bdb` is an ancestor of `HEAD` | `git merge-base --is-ancestor` |
 | Working tree before this document | clean; only gitignored `.review/` content | `git status --porcelain` (empty) |
-| P6 worktree | `feature+p6-finishing` @ `ff88666` — **not touched, not reset, not rebased** | `git worktree list` |
-| P6 scope check | P6's 6 commits change only `src/SolarExplainer.tsx`, `src/tokens.ts`, `components/fx/{GrainOverlay,Halation}.tsx`, `components/house/HouseCutaway.tsx`, `components/inverter/InverterBox.tsx`, `components/mechanism/PhotonBeam.tsx` | `git diff --name-only eb41bdb feature/p6-finishing` |
-| P6 audio impact | **none** — P6 changes no audio file, no cue, no `src/audio.ts`, no `production/06-audio-design.md` | same diff |
+| P6 worktree | `feature+p6-finishing`, **moving**: seen at `ff88666` early in this phase and at `f99b252` when this document was committed. Nothing was written to it — no reset, rebase, checkout or edit | `git worktree list`, `git log --oneline eb41bdb..feature/p6-finishing` |
+| P6 scope check (at `f99b252`, 7 commits) | net changed files: `src/SolarExplainer.tsx`, `src/tokens.ts`, `src/components/fx/GrainOverlay.tsx`, `src/components/fx/Halation.tsx`, `src/components/mechanism/PhotonBeam.tsx` | `git diff --name-only eb41bdb f99b252` |
+| P6 audio impact | **none** — P6 changes no audio file, no cue, no `src/audio.ts`, no `public/audio/**`, no `production/06-audio-design.md`, no `remotion.config.ts`, no `src/Root.tsx` | path-filtered diff returns empty |
+
+**Re-check before P7 acts on anything here:** P6 is live, so read its head again
+(`git rev-parse feature/p6-finishing`) instead of trusting the SHAs above.
 | `main` vs `origin/main` | local `main` = `0d08f54` (P3 merge), `origin/main` = `eb41bdb` (P5 merge); `0d08f54` **is** an ancestor of `eb41bdb`, so local `main` is merely stale | `git rev-parse`, `merge-base --is-ancestor` |
 | `production/07-finishing-notes.md` | does not exist on `feature/p6-finishing` yet | `git ls-tree -r feature/p6-finishing -- production/` |
 
@@ -338,7 +341,7 @@ the VO-conform re-master path. Nothing below was run.
 |---|---|---|---|
 | D1 | **VO-1 final narration recording** | does not exist; no TTS or synthetic placeholder was created | the final mastering run, the A/V end-to-end QA, the final render |
 | D2 | **Owner listening review of the P5 pre-master** | not performed; `production/06-audio-design.md` still reads "pending owner listening review" | acceptance of the bed, its cue map, and §7's chain |
-| D3 | **P6 finishing acceptance** | in progress at `ff88666`, picture-only | the final combined render only — **not** audio mastering |
+| D3 | **P6 finishing acceptance** | in progress on `feature/p6-finishing` (`f99b252` at the time of writing, moving), picture-only | the final combined render only — **not** audio mastering |
 | D4 | **Subjective sound approval** | explicitly not claimed anywhere in this document | any statement that the audio is approved |
 | D5 | Distribution decision | **owner-confirmed during this phase: a single final YouTube MP4** | — (resolved) |
 
@@ -536,7 +539,8 @@ All must be true; each is checkable.
    owner has completed §10 without an open objection.
 2. **P6 is accepted and merged**, and the render base commit is recorded in the
    PR/commit message, so the film ships from a state containing both P6's picture
-   and P7's audio. (P6 is at `ff88666` and untouched by this phase.)
+   and P7's audio. (P6 was at `f99b252` and untouched by this phase; re-read its
+   head before sequencing.)
 3. `npm run lint` (ESLint + `tsc`) passes — the timeline and audio validators run
    at import time, so this is also the structural A/V check.
 4. The render command carries the **colour-tag fix** (`--pixel-format=yuv420p
@@ -574,7 +578,7 @@ Checked against §8 of the P7-A brief: no final mastering performed (only
 disposable pilots on a copy); no audio asset replaced; the cue implementation, cue
 timings and the composition duration untouched (35 cues, 2250 frames, 75.000 s
 unchanged); no narration invented or synthesized; no full-duration picture
-render; no visual scene or P6 file modified (P6 remains at `ff88666`); no package
+render; no visual scene or P6 file modified (P6 advanced on its own to `f99b252`; this phase wrote nothing to it); no package
 installed and no tool replaced; no branch merged, pushed or published; all test
 artefacts confined to gitignored `.review/p7/` (`git check-ignore -v` →
 `.gitignore:27`).
