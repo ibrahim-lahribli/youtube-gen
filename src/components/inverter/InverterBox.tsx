@@ -4,6 +4,7 @@
 // blur and conduit routing. The LED is a light source, so its halation
 // is allowed (TOK-6).
 
+import { halationDefs, halationFill } from "../fx/Halation";
 import { palette } from "../../tokens";
 import { HEIGHT, WIDTH } from "../../timeline";
 
@@ -37,7 +38,8 @@ export const InverterBox: React.FC<{
       <line x1={x + w / 2} y1={y} x2={x + w / 2} y2={y - 40} stroke={palette.siliconEdge} strokeWidth={5} />
       {ledOn > 0 ? (
         <>
-          <ellipse cx={x + LED_INSET.dx} cy={y + h + LED_INSET.dy} rx={16} ry={10} fill={palette.sunCore} opacity={0.25 * ledOn} />
+          {halationDefs("s7-led-halo", "edge", palette.sunCore)}
+          <ellipse cx={x + LED_INSET.dx} cy={y + h + LED_INSET.dy} rx={16} ry={10} fill={halationFill("s7-led-halo")} opacity={0.25 * ledOn} />
           <circle cx={x + LED_INSET.dx} cy={y + h + LED_INSET.dy} r={6} fill={palette.sunCore} opacity={ledOn} />
         </>
       ) : null}
