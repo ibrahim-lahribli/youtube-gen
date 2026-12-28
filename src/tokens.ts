@@ -122,14 +122,38 @@ export const cell = {
   pullBack: 0.65, // ≈35 % scale reduction across the scene
 } as const;
 
-// TOK-5 / TOK-6 — finish-pass values for later phases.
+// TOK-5 / TOK-6 — finish-pass values, wired in P6.
+//
+// The asset-list line for TOK-5 ("3–4 % animated noise, seed-per-frame,
+// overlay blend") was superseded by an explicit owner decision, and the
+// interim hard-light implementation with it: the grain is a genuine additive
+// layer, Yout = clamp(Ybase + N), N signed zero-mean noise whose amplitude is
+// independent of the base level. amplitudeCodes is that amplitude a: the
+// noise tile holds integers 128 - a … 128 + a and the feComposite arithmetic
+// subtracts 128 again, so out = clamp(src + N) in 8-bit sRGB codes.
+// History, rejection reasoning and measurements: production/07-finishing-notes.md.
 export const grain = {
-  opacityRange: [0.03, 0.04] as const, // animated film grain over the whole film
+  amplitudeCodes: 6, // signed half-amplitude in 8-bit codes; calibrated against rendered pixels
+  tile: 128, // px of the noise tile repeated by feTile; per-pixel white noise, so the repeat is invisible
+  seed: "p6-grain", // prefix for every remotion random() seed
 } as const;
 
 export const glow = {
   // Halation and soft bloom on light sources only. No glow on text or wires.
   warmSourcesOnly: true,
+  // A new halo ellipse under a small solid emitter (ART-3's photon head),
+  // sized from the core radius. Stops are [offset, stop-opacity].
+  head: {
+    radiusScale: 4.5,
+    stops: [
+      [0, 0.1],
+      [0.45, 0.035],
+      [1, 0],
+    ] as const,
+  },
+  // An existing hard-edged emissive needs no token: measured, a fill repainted
+  // with a falloff removes light instead of scattering it, so no site does it.
+  maxStopOpacity: 0.1, // guard: the peak a new halo stop may reach
 } as const;
 
 // Motion rules from the brief, as machine-readable bounds.

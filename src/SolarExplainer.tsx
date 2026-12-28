@@ -1,10 +1,13 @@
 // SolarExplainer — the 75 s composition root.
 // Scene timing comes from src/timeline.ts (the single source of truth);
 // eight explicitly authored Sequence nodes on one named Track keep each
-// scene a separately editable block in Remotion Studio.
+// scene a separately editable block in Remotion Studio. The P6 grain is not
+// an overlay track: it is an additive SVG filter applied to the whole scene
+// stack (see components/fx/GrainOverlay).
 
 import { Audio, Marker, Sequence, Track, staticFile } from "remotion";
 import { AUDIO_CUES, cueVolume } from "./audio";
+import { GrainOverlay } from "./components/fx/GrainOverlay";
 import { Scene1 } from "./scenes/Scene1";
 import { Scene2 } from "./scenes/Scene2";
 import { Scene3 } from "./scenes/Scene3";
@@ -13,47 +16,101 @@ import { Scene5 } from "./scenes/Scene5";
 import { Scene6 } from "./scenes/Scene6";
 import { Scene7 } from "./scenes/Scene7";
 import { Scene8 } from "./scenes/Scene8";
-import { BEAT, CLOSING_FADE, S4_BEATS, S6_BEATS, S7_BEATS, S7_DISSOLVE, SCENES } from "./timeline";
+import {
+  BEAT,
+  CLOSING_FADE,
+  S4_BEATS,
+  S6_BEATS,
+  S7_BEATS,
+  S7_DISSOLVE,
+  SCENES,
+} from "./timeline";
 
 export const SolarExplainer: React.FC = () => {
   return (
     <>
-      <Track name="Scenes">
-        <Sequence name="S1 The Promise" from={SCENES[0].from} durationInFrames={SCENES[0].durationInFrames}>
-          <Scene1 />
-        </Sequence>
-        <Sequence name="S2 The Semiconductor" from={SCENES[1].from} durationInFrames={SCENES[1].durationInFrames}>
-          <Scene2 />
-        </Sequence>
-        <Sequence name="S3 Photons Arrive" from={SCENES[2].from} durationInFrames={SCENES[2].durationInFrames}>
-          <Scene3 />
-        </Sequence>
-        <Sequence name="S4 One Way Only" from={SCENES[3].from} durationInFrames={SCENES[3].durationInFrames}>
-          <Scene4 />
-        </Sequence>
-        <Sequence name="S5 Direct Current" from={SCENES[4].from} durationInFrames={SCENES[4].durationInFrames}>
-          <Scene5 />
-        </Sequence>
-        <Sequence name="S6 The Mismatch" from={SCENES[5].from} durationInFrames={SCENES[5].durationInFrames}>
-          <Scene6 />
-        </Sequence>
-        <Sequence name="S7 DC becomes AC" from={SCENES[6].from} durationInFrames={SCENES[6].durationInFrames}>
-          <Scene7 />
-        </Sequence>
-        <Sequence name="S8 Lights On" from={SCENES[7].from} durationInFrames={SCENES[7].durationInFrames}>
-          <Scene8 />
-        </Sequence>
-      </Track>
+      <GrainOverlay>
+        <Track name="Scenes">
+          <Sequence
+            name="S1 The Promise"
+            from={SCENES[0].from}
+            durationInFrames={SCENES[0].durationInFrames}
+          >
+            <Scene1 />
+          </Sequence>
+          <Sequence
+            name="S2 The Semiconductor"
+            from={SCENES[1].from}
+            durationInFrames={SCENES[1].durationInFrames}
+          >
+            <Scene2 />
+          </Sequence>
+          <Sequence
+            name="S3 Photons Arrive"
+            from={SCENES[2].from}
+            durationInFrames={SCENES[2].durationInFrames}
+          >
+            <Scene3 />
+          </Sequence>
+          <Sequence
+            name="S4 One Way Only"
+            from={SCENES[3].from}
+            durationInFrames={SCENES[3].durationInFrames}
+          >
+            <Scene4 />
+          </Sequence>
+          <Sequence
+            name="S5 Direct Current"
+            from={SCENES[4].from}
+            durationInFrames={SCENES[4].durationInFrames}
+          >
+            <Scene5 />
+          </Sequence>
+          <Sequence
+            name="S6 The Mismatch"
+            from={SCENES[5].from}
+            durationInFrames={SCENES[5].durationInFrames}
+          >
+            <Scene6 />
+          </Sequence>
+          <Sequence
+            name="S7 DC becomes AC"
+            from={SCENES[6].from}
+            durationInFrames={SCENES[6].durationInFrames}
+          >
+            <Scene7 />
+          </Sequence>
+          <Sequence
+            name="S8 Lights On"
+            from={SCENES[7].from}
+            durationInFrames={SCENES[7].durationInFrames}
+          >
+            <Scene8 />
+          </Sequence>
+        </Track>
+      </GrainOverlay>
       <Track name="Audio">
         {AUDIO_CUES.map((cue) => (
-          <Sequence key={cue.id} name={cue.id} from={cue.from} durationInFrames={cue.durationInFrames}>
-            <Audio src={staticFile(cue.file)} volume={(localFrame) => cueVolume(cue, localFrame)} />
+          <Sequence
+            key={cue.id}
+            name={cue.id}
+            from={cue.from}
+            durationInFrames={cue.durationInFrames}
+          >
+            <Audio
+              src={staticFile(cue.file)}
+              volume={(localFrame) => cueVolume(cue, localFrame)}
+            />
           </Sequence>
         ))}
       </Track>
       <Track name="Marks">
         {SCENES.map((scene) => (
-          <Marker key={scene.id} from={scene.from} name={`${scene.id} ${scene.name}`} />
+          <Marker
+            key={scene.id}
+            from={scene.from}
+            name={`${scene.id} ${scene.name}`}
+          />
         ))}
         <Marker
           from={S7_DISSOLVE.from}
