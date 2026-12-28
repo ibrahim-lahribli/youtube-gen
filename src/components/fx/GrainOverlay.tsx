@@ -1,110 +1,154 @@
-// P6 TOK-5 — the film-wide grain layer.
+// P6 TOK-5 — the film-wide grain layer, the approved additive model.
 //
-// One element at the composition root, so the grain is continuous across every
-// cut and never resets at a scene boundary. Hard-light, not overlay: overlay
-// scales with the base level, which on this near-ink field means no texture in
-// the darks and the largest effect on the protected headline. Hard-light keeps
-// the variation roughly constant across base levels (measured numbers:
-// production/07-finishing-notes.md).
+// Owner decision A supersedes both the original "overlay blend" asset-list
+// wording and the interim hard-light implementation: the grain must be a true
+// addition, Yout = clamp(Ybase + N), with N signed, zero-mean and independent
+// of the base level. No CSS blend mode can do this (overlay and hard-light
+// scale their response with the base; plus-lighter cannot subtract), so the
+// compositing runs as an SVG filter over the scene stack:
 //
-// A painted <canvas> rather than a background-image tile, because Remotion
-// cannot wait for a CSS background to load (see remotion.dev/docs/
-// troubleshooting/background-image) and the documented <Img> preload workaround
-// depends on delayRender, which is a no-op in Studio preview. A canvas pattern
-// fill needs no loading at all, so the identical pixels are produced in the
-// preview, in `remotion still` and in `remotion render`.
+//   feImage(tile) -> feTile -> feComposite
+//     operator="arithmetic" k1=0 k2=1 k3=1 k4=-128/255
+//     out = clamp(src + tile - 128/255)
 //
-// Determinism: the tile bank is built once per page load at module scope from
-// remotion's seeded random(), never inside the render path, so a React remount
-// cannot reshuffle it. No Math.random anywhere.
+// Working pixel space: 8-bit display-referred sRGB, full range, per channel.
+// color-interpolation-filters="sRGB" is load-bearing: the SVG default
+// (linearRGB) would bend the code steps non-uniformly. Tile pixels are
+// v = 128 + n with n uniform integer noise in [-a, +a], written identically
+// into R, G and B, so N is luminance-only and zero-mean by construction, and
+// the amplitude a never depends on the base level.
+//
+// Determinism: the tile is rebuilt during render (useMemo, never an effect)
+// from remotion's seeded random(), keyed by the absolute frame index.
+// canvas.toDataURL is synchronous and byte-stable within one
+// Chromium build, so Studio preview, `remotion still` and `remotion render`
+// paint identical pixels. A fresh per-pixel noise field every frame also
+// decorrelates consecutive frames without the old 8-tile bank, so no bank
+// period can survive as shimmer.
+//
+// Amplitude ramps to zero across CLOSING_FADE by regenerating the tile, not
+// with CSS opacity (opacity was itself base-level damping). At a = 0 the tile
+// is flat 128, which makes the whole filter an exact identity.
+//
+// feImage takes a data URL because Chrome does not resolve same-document
+// <feImage href="#id"> references. The filter region is pinned to the frame
+// (filterUnits="userSpaceOnUse") so Blink rasterizes exactly 1920x1080 rather
+// than the default -10 %/120 % overscan, and the tile grid anchors at (0, 0).
 
-import { useLayoutEffect, useRef } from "react";
-import { interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
+import { useMemo } from "react";
+import {
+  AbsoluteFill,
+  interpolate,
+  random,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
 import { CLOSING_FADE, grain } from "../../tokens";
 
-let bank: readonly HTMLCanvasElement[] | null = null;
+const filterId = "p6-grain";
 
-// Per-pixel white noise, written identically into R, G and B so the grain is
-// luminance-only: a chromatic noise field would fight the designed warm palette.
-const buildTile = (slot: number): HTMLCanvasElement => {
-  const size = grain.tile;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) {
-    throw new Error("GrainOverlay: the render browser has no 2d canvas context");
+// Signed integer noise in [-a, +a], exactly uniform, so the tile mean is 128.
+const grainNoise = (seedKey: string, amplitude: number): number =>
+  Math.floor(random(seedKey) * (2 * amplitude + 1)) - amplitude;
+
+export const grainAmplitudeCodes = (frame: number): number =>
+  Math.round(
+    interpolate(
+      frame,
+      [
+        CLOSING_FADE.from,
+        CLOSING_FADE.from + CLOSING_FADE.durationInFrames - 1,
+      ],
+      [grain.amplitudeCodes, 0],
+      { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+    ),
+  );
+
+let tileCanvas: HTMLCanvasElement | null = null;
+let cachedFrame = -1;
+let cachedHref = "";
+
+const buildTile = (frame: number): string => {
+  if (frame === cachedFrame) {
+    return cachedHref;
   }
+  const size = grain.tile;
+  if (tileCanvas === null) {
+    tileCanvas = document.createElement("canvas");
+    tileCanvas.width = size;
+    tileCanvas.height = size;
+  }
+  const ctx = tileCanvas.getContext("2d");
+  if (!ctx) {
+    throw new Error(
+      "GrainOverlay: the render browser has no 2d canvas context",
+    );
+  }
+  const amplitude = grainAmplitudeCodes(frame);
   const image = ctx.createImageData(size, size);
   for (let i = 0; i < size * size; i += 1) {
-    const v = Math.round(random(`${grain.seed}-tile-${slot}-px-${i}`) * 255);
+    const v =
+      128 +
+      (amplitude === 0
+        ? 0
+        : grainNoise(`${grain.seed}-f${frame}-px-${i}`, amplitude));
     image.data[i * 4] = v;
     image.data[i * 4 + 1] = v;
     image.data[i * 4 + 2] = v;
     image.data[i * 4 + 3] = 255;
   }
   ctx.putImageData(image, 0, 0);
-  return canvas;
+  cachedFrame = frame;
+  // BMP, not PNG: random bytes are incompressible, so PNG's deflate pass is
+  // pure encode cost for identical decoded pixels; BMP is a raw header copy.
+  cachedHref = tileCanvas.toDataURL("image/bmp");
+  return cachedHref;
 };
 
-const tiles = (): readonly HTMLCanvasElement[] => {
-  if (bank === null) {
-    bank = Array.from({ length: grain.bankSize }, (_, slot) => buildTile(slot));
-  }
-  return bank;
-};
-
-export const GrainOverlay: React.FC = () => {
+export const GrainOverlay: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const slot = frame % grain.bankSize;
-  // The bank alone is an 8-frame cycle: a spectral line at 3.75 Hz that survives
-  // JPEG and reads as shimmer. The per-frame offset is what decorrelates
-  // consecutive frames, so the bank and the offset are both needed.
-  const offsetX = Math.floor(random(`${grain.seed}-x-${frame}`) * grain.tile);
-  const offsetY = Math.floor(random(`${grain.seed}-y-${frame}`) * grain.tile);
-  // This layer necessarily paints above Scene8's own closing fade, so it tapers
-  // with it. Grain at full amplitude on a frame whose entire remaining signal is
-  // the fade is noise on black rather than texture.
-  const amplitude = interpolate(
-    frame,
-    [CLOSING_FADE.from, CLOSING_FADE.from + CLOSING_FADE.durationInFrames - 1],
-    [grain.opacity, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-  );
-
-  useLayoutEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) {
-      return;
-    }
-    const pattern = ctx.createPattern(tiles()[slot], "repeat");
-    if (!pattern) {
-      return;
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = pattern;
-    ctx.translate(-offsetX, -offsetY);
-    // One extra tile of coverage in each direction, so the offset never leaves
-    // an unpainted band at the right or bottom edge.
-    ctx.fillRect(0, 0, canvas.width + grain.tile, canvas.height + grain.tile);
-  }, [slot, offsetX, offsetY]);
-
+  const href = useMemo(() => buildTile(frame), [frame]);
   return (
-    <canvas
-      ref={canvasRef}
-      width={width}
-      height={height}
-      style={{
-        position: "absolute",
-        inset: 0,
-        pointerEvents: "none",
-        opacity: amplitude,
-        mixBlendMode: "hard-light",
-      }}
-    />
+    <>
+      <svg aria-hidden width={0} height={0} style={{ position: "absolute" }}>
+        <defs>
+          <filter
+            id={filterId}
+            filterUnits="userSpaceOnUse"
+            x={0}
+            y={0}
+            width={width}
+            height={height}
+            colorInterpolationFilters="sRGB"
+          >
+            <feImage
+              href={href}
+              x={0}
+              y={0}
+              width={grain.tile}
+              height={grain.tile}
+              preserveAspectRatio="none"
+              result="tile"
+            />
+            <feTile in="tile" result="noise" />
+            <feComposite
+              in="SourceGraphic"
+              in2="noise"
+              operator="arithmetic"
+              k1={0}
+              k2={1}
+              k3={1}
+              k4={-128 / 255}
+            />
+          </filter>
+        </defs>
+      </svg>
+      <AbsoluteFill style={{ filter: `url(#${filterId})` }}>
+        {children}
+      </AbsoluteFill>
+    </>
   );
 };

@@ -124,17 +124,17 @@ export const cell = {
 
 // TOK-5 / TOK-6 — finish-pass values, wired in P6.
 //
-// The brief asks for "3–4 % animated noise, seed-per-frame, overlay blend".
-// The blend is hard-light instead of overlay: overlay scales its effect with
-// the base level, so on this near-ink field it computes to well under one code
-// of variation while its largest effect lands on the protected headline.
-// Hard-light keeps the variation roughly constant across base levels.
-// Measurements and the rejected alternatives: production/07-finishing-notes.md.
+// The asset-list line for TOK-5 ("3–4 % animated noise, seed-per-frame,
+// overlay blend") was superseded by an explicit owner decision, and the
+// interim hard-light implementation with it: the grain is a genuine additive
+// layer, Yout = clamp(Ybase + N), N signed zero-mean noise whose amplitude is
+// independent of the base level. amplitudeCodes is that amplitude a: the
+// noise tile holds integers 128 - a … 128 + a and the feComposite arithmetic
+// subtracts 128 again, so out = clamp(src + N) in 8-bit sRGB codes.
+// History, rejection reasoning and measurements: production/07-finishing-notes.md.
 export const grain = {
-  opacityRange: [0.03, 0.04] as const, // animated film grain over the whole film
-  opacity: 0.03, // inside opacityRange, and the amplitude knob
-  tile: 128, // px per noise tile; per-pixel white noise, so the repeat is invisible
-  bankSize: 8, // distinct tiles before the bank recycles
+  amplitudeCodes: 6, // signed half-amplitude in 8-bit codes; calibrated against rendered pixels
+  tile: 128, // px of the noise tile repeated by feTile; per-pixel white noise, so the repeat is invisible
   seed: "p6-grain", // prefix for every remotion random() seed
 } as const;
 
