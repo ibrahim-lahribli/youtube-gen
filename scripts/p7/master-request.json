@@ -1,0 +1,39 @@
+{
+  "schema": "audio-production/request@1",
+  "project": {
+    "project_id": "p7-final-master",
+    "sources": [
+      { "source_id": "premaster", "path": "out/p7/premaster.wav" }
+    ],
+    "tracks": [
+      { "track_id": "mix", "source_id": "premaster", "label": "P5 mix rendered lossless from the P7 branch" }
+    ],
+    "operations": [
+      {
+        "op_id": "gain",
+        "type": "GAIN",
+        "inputs": ["track:mix"],
+        "parameters": { "gain_db": 8.1 }
+      },
+      {
+        "op_id": "limiter",
+        "type": "DYNAMICS",
+        "inputs": ["op:gain"],
+        "parameters": {
+          "limiter": { "ceiling_db": -2.5, "attack_ms": 1.0, "release_ms": 150 }
+        }
+      }
+    ],
+    "outputs": [
+      {
+        "output_id": "master",
+        "operation": "op:limiter",
+        "path": "out/p7/master.wav",
+        "format": "wav",
+        "overwrite": true,
+        "expect": { "sample_rate": 48000, "channels": 2, "duration": 75.0, "duration_tolerance": 0.001 }
+      }
+    ]
+  },
+  "options": { "reuse_intermediates": false, "timeout": 600 }
+}

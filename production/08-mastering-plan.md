@@ -1,10 +1,11 @@
-# 08 — Mastering readiness, pipeline design and export specification (P7-A)
+# 08 — Mastering readiness, pipeline design and export specification (P7-A + P7-B)
 
-Status: **preparation only — no final master exists and nothing here is an audio
-approval.** This document records what was measured on the P5 baseline, which
-mastering chains were tested on disposable copies, what the film's audio still
-needs from its owner, and the exact conditions under which P7 mastering and the
-final 75-second render may begin.
+Status: **P7-B executed — a final master and a full delivery render exist and are
+measured; nothing here is a human listening approval.** Sections 1–17 are the
+P7-A preparation record as written against the P5 baseline (its "preparation
+only" framing and §1/§8 dependency rows are now superseded by §18). Section 18
+records what was actually run in P7 Part 2: the mastering chain as executed, the
+pinned render configuration, the delivery encode and the objective QC results.
 
 Labels used throughout, because they are not interchangeable:
 
@@ -591,3 +592,93 @@ artefacts confined to gitignored `.review/p7/` (`git check-ignore -v` →
 > Minor preparation items that do **not** block: F1's 400 ms cue overrun, F3's
 > colour tagging at render time, F4's 44.1 kHz asset family, and the untested
 > 24-bit pre-master option in §7.
+
+---
+
+## 18. P7-B execution record (final mastering, full render, delivery QC)
+
+Executed 2026-12-28 on branch `feature/p7-final-master`, base `b763f8e`
+(origin/main, P6 merged; PR #6 closed the D3 dependency). Reproducible
+artefacts: `scripts/p7/master-request.json`, `scripts/p7/mux.sh`,
+`scripts/p7/qc.sh`, and the P7-A validation scripts copied out of the
+gitignored pilot directory. All media lives under gitignored `out/p7/`;
+`public/audio/p5/` originals were never written.
+
+### 18.1 Chain as executed (MEASURED)
+
+| Artefact | Value |
+|---|---|
+| Pre-master | `out/p7/premaster.wav`, pcm_s16le 48 kHz stereo, exactly 75.000000 s, sha256 `067758764771b70850d6c2fc17b249099bebc78934b20518bb3d762370607cb5`; measured **-21.7 LUFS / -3.6 dBTP / LRA 11.7** — identical to §4, so the +8.1 dB gain stood unmodified (§7.1 recompute was a no-op) |
+| Chain | audio-production 1.7.0: GAIN +8.1 dB -> DYNAMICS limiter ceiling -2.5 dBFS, attack 1.0 ms, release 150 ms (all pinned; `reuse_intermediates: false`) |
+| Master | `out/p7/master.wav`, 48 kHz stereo, 75.000000 s, sha256 `5cb795901569edf8906080a2b9ab0fe9394ec244efaa40c47dcf6c98adcea13e`; measured **-14.2 LUFS / -2.0 dBTP / LRA 10.9**; integrity PASS; no silence segment >= 0.25 s at -45 dBFS (the +8.1 dB lift raised the floor from -36.17 to **-28.07 dBFS**, so the known 0.355 s leading span is no longer "silence" at that threshold — reported, not a change); landmark contrast preserved: hinge -7.66 -> **-7.14 dB**, matching §6 pilot c6 exactly |
+| Reproducibility | a second independent run produced a byte-identical file (same sha256) |
+
+### 18.2 Pinned render configuration (used for every frame of the master)
+
+```
+npx remotion render SolarExplainer <out> --codec=h264 --crf=18 \
+  --pixel-format=yuv420p --color-space=bt709 --audio-codec=aac \
+  --chromium-flags='{"host-resolver-rules":"MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1"}'
+```
+
+Default concurrency throughout (P6 §12 gate 2; no `--concurrency=1` run was
+mixed in). A 56-frame test encode of the dissolve window (1845-1900) and nine
+offline stills (f90/700/1200/1500/1750/1860/1894/1895/2240) preceded the full
+render and confirmed the F3 colour fix on real output: `yuv420p`, `tv` range,
+`bt709` space/transfer/primaries — closing §15 condition 4.
+
+### 18.3 Full render and delivery encode (MEASURED)
+
+| Item | Value |
+|---|---|
+| Render wall time | 274 s (22:38:15Z -> 22:42:49Z), 2250/2250 frames |
+| Render output | `out/p7/render-with-scratch-audio.mp4`, 311,541,717 B, video 32.9 Mbps |
+| Delivery mux | `scripts/p7/mux.sh`: video stream **copied** (never re-encoded), master.wav -> AAC LC 192k, `+faststart`, title/comment metadata set |
+| Final file | `out/p7/solar-explainer-master.mp4`, **310,365,548 B (~296 MiB)**, 33.1 Mbps overall, sha256 `9b9e59224e30067a04e686d67f4d479ba30618a07c94271e83d48467e05f3429` |
+| Bitrate note | the whole-film rate is 33.1 Mbps — the P6 46-frame dissolve figure (57.6 Mbps) is **not** representative, as §12 of the finishing notes warned. Kept crf 18: size is well under the 500 MB review threshold and the brief prioritises quality over file size |
+
+One render interruption occurred (killed at f1615 by the operator); the render
+was restarted from frame 0 with the identical pinned command — no mode mixing.
+
+### 18.4 Final QC gates on the delivered MP4 (MEASURED, `scripts/p7/qc.sh`)
+
+| Gate | Target | Result | Verdict |
+|---|---|---|---|
+| Frame count | exactly 2250 | 2250 (`-count_frames`) | PASS |
+| Duration | 75.000 s +/- 1 frame | container/video/audio all 75.000 | PASS |
+| Resolution / fps / CFR | 1920x1080 30 fps | 1920x1080, 30.0 fps, no timing anomalies | PASS |
+| Codecs | h264 + aac | h264 High + AAC LC 48 kHz stereo 192k | PASS |
+| Pixel format / colour tags | yuv420p, bt709, limited | `yuv420p (tv, bt709, progressive)`, primaries/transfer bt709 | PASS |
+| A/V alignment | starts 0.0, mismatch <= 0.034 s | both start 0.000 s, av_mismatch 0.000 s | PASS |
+| Integrity | clean full decode | PASS, 0 error lines, 2250/2250 frames decoded | PASS |
+| Integrated loudness | -14.0 +/- 0.5 LUFS | **-14.2 LUFS** | PASS |
+| True peak | <= -1.0 dBTP | **-1.7 dBTP** (pilot predicted -1.2; more headroom than expected) | PASS |
+| LRA | >= 10 LU | 10.9 LU | PASS |
+| Clipping | none | astats peak -1.75 dBFS | PASS |
+| Unexpected silence | none | no segment >= 0.25 s at -45 dBFS | PASS |
+| Noise floor | ~-28 dBFS | -28.07 dBFS | PASS |
+
+Visual inspection of the encoded file (agent inspection, not calibrated
+display): frames extracted from the delivered MP4 at the opening, photon/lattice
+scene, the 45.000 s hard cut (f1349 vs f1350 — cut intact, DC diagram legible,
+room interior dark with visible grain), AC/DC diagram scene, house/inverter,
+dissolve f1860-f1895 (including 1894/1895 — continuous, no blocking or banding
+in the dark sky gradient, line art crisp), and the final fade at f2240 (windows
+lit per the accepted S8 schedule, fade in progress). No compression artefacts
+worth flagging at 33 Mbps.
+
+### 18.5 Deviations, limitations and owner-only items
+
+- **D1 waived by the P7-B brief**: no approved VO exists, so the master ships
+  narration-free, as the brief directs. The §7.2 VO-conform path stays available.
+- **D2 open**: no human listening review was performed; every audio verdict
+  above is an objective measurement, not an approval. §10 L1-L10 remain for the
+  owner.
+- **D3 resolved**: P6 merged at `b763f8e`; this master contains P6 picture and
+  P7 audio.
+- f1894/1895 mode caveat stands (P6 §7.1): the master is default-concurrency;
+  do not compare against `--concurrency=1` renders.
+- F1 (hum-swell 400 ms cue overrun) and L7 (fade audio-vs-ink endpoint) remain
+  reported-not-fixed; out of P7-B scope.
+- The mastered WAV inherits the "The Field of Dreams" title tag from a CC0
+  source asset through the ffmpeg chain; the final MP4 overrides title/comment.
