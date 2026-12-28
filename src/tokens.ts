@@ -122,14 +122,45 @@ export const cell = {
   pullBack: 0.65, // ≈35 % scale reduction across the scene
 } as const;
 
-// TOK-5 / TOK-6 — finish-pass values for later phases.
+// TOK-5 / TOK-6 — finish-pass values, wired in P6.
+//
+// The brief asks for "3–4 % animated noise, seed-per-frame, overlay blend".
+// The blend is hard-light instead of overlay: overlay scales its effect with
+// the base level, so on this near-ink field it computes to well under one code
+// of variation while its largest effect lands on the protected headline.
+// Hard-light keeps the variation roughly constant across base levels.
+// Measurements and the rejected alternatives: production/07-finishing-notes.md.
 export const grain = {
   opacityRange: [0.03, 0.04] as const, // animated film grain over the whole film
+  opacity: 0.03, // inside opacityRange, and the amplitude knob
+  tile: 128, // px per noise tile; per-pixel white noise, so the repeat is invisible
+  bankSize: 8, // distinct tiles before the bank recycles
+  seed: "p6-grain", // prefix for every remotion random() seed
 } as const;
 
 export const glow = {
   // Halation and soft bloom on light sources only. No glow on text or wires.
   warmSourcesOnly: true,
+  // A new halo ellipse under a small solid emitter (ART-3's photon head),
+  // sized from the core radius. Stops are [offset, stop-opacity].
+  head: {
+    radiusScale: 4.5,
+    stops: [
+      [0, 0.1],
+      [0.45, 0.035],
+      [1, 0],
+    ] as const,
+  },
+  // An existing hard-edged emissive keeps its footprint and its element
+  // opacity; only its fill gains a falloff, so no new bright area is created.
+  edge: {
+    stops: [
+      [0, 1],
+      [0.6, 0.72],
+      [1, 0],
+    ] as const,
+  },
+  maxStopOpacity: 0.1, // guard: the peak a new halo stop may reach
 } as const;
 
 // Motion rules from the brief, as machine-readable bounds.
