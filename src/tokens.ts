@@ -151,15 +151,8 @@ export const glow = {
       [1, 0],
     ] as const,
   },
-  // An existing hard-edged emissive keeps its footprint and its element
-  // opacity; only its fill gains a falloff, so no new bright area is created.
-  edge: {
-    stops: [
-      [0, 1],
-      [0.6, 0.72],
-      [1, 0],
-    ] as const,
-  },
+  // An existing hard-edged emissive needs no token: measured, a fill repainted
+  // with a falloff removes light instead of scattering it, so no site does it.
   maxStopOpacity: 0.1, // guard: the peak a new halo stop may reach
 } as const;
 

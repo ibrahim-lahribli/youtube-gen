@@ -86,7 +86,7 @@ export const PhotonBeam: React.FC<{
   const halo =
     mode === "neutral" ? null : (
       <>
-        {halationDefs("s3-photon-halo", "head", photon.head)}
+        {halationDefs("s3-photon-halo", photon.head)}
         {headHalo("s3-photon-halo", hx, hy, headR)}
       </>
     );
