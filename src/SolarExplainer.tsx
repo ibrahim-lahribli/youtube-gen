@@ -1,10 +1,12 @@
 // SolarExplainer — the 75 s composition root.
 // Scene timing comes from src/timeline.ts (the single source of truth);
 // eight explicitly authored Sequence nodes on one named Track keep each
-// scene a separately editable block in Remotion Studio.
+// scene a separately editable block in Remotion Studio. The Finish track is
+// the P6 pass: full-frame layers that sit above every scene.
 
 import { Audio, Marker, Sequence, Track, staticFile } from "remotion";
 import { AUDIO_CUES, cueVolume } from "./audio";
+import { GrainOverlay } from "./components/fx/GrainOverlay";
 import { Scene1 } from "./scenes/Scene1";
 import { Scene2 } from "./scenes/Scene2";
 import { Scene3 } from "./scenes/Scene3";
@@ -13,7 +15,7 @@ import { Scene5 } from "./scenes/Scene5";
 import { Scene6 } from "./scenes/Scene6";
 import { Scene7 } from "./scenes/Scene7";
 import { Scene8 } from "./scenes/Scene8";
-import { BEAT, CLOSING_FADE, S4_BEATS, S6_BEATS, S7_BEATS, S7_DISSOLVE, SCENES } from "./timeline";
+import { BEAT, CLOSING_FADE, S4_BEATS, S6_BEATS, S7_BEATS, S7_DISSOLVE, SCENES, TOTAL_FRAMES } from "./timeline";
 
 export const SolarExplainer: React.FC = () => {
   return (
@@ -103,6 +105,11 @@ export const SolarExplainer: React.FC = () => {
           name="P3: amber sine starts drawing (1656)"
           color="#4FD1E3"
         />
+      </Track>
+      <Track name="Finish">
+        <Sequence name="P6 grain" durationInFrames={TOTAL_FRAMES}>
+          <GrainOverlay />
+        </Sequence>
       </Track>
     </>
   );
