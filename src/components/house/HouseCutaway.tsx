@@ -6,6 +6,7 @@
 // so stage 2 is the same exterior, not a second scene.
 
 import { interpolate, useCurrentFrame } from "remotion";
+import { halationDefs, halationFill } from "../fx/Halation";
 import { CUTAWAY, HORIZON_Y } from "./geometry";
 import { S8_ZONES, SCENES, ease, palette, type } from "../../tokens";
 
@@ -61,6 +62,13 @@ export const HouseCutaway: React.FC = () => {
       viewBox="0 0 1920 1080"
       style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: overlay }}
     >
+      {/* TOK-6: the two cores are appliances glowing, so their light should fall
+          off from the middle instead of ending at a hard edge. The gradient rides
+          on the element opacity, which zoneOpacity holds at zero until each
+          schedule frame, so a dark room stays dark and nothing here can light a
+          window early. The zone rects and the grid circle stay flat on purpose:
+          they are diagrammatic wash, not emitters. */}
+      {halationDefs("s8-zone-halo", "edge", palette.windowLight)}
       {/* interior plane — the zones start cold at deepBlue */}
       <rect
         x={kitchen.x - 12}
@@ -131,14 +139,14 @@ export const HouseCutaway: React.FC = () => {
         y={CUTAWAY.fridge.y}
         width={CUTAWAY.fridge.w}
         height={CUTAWAY.fridge.h}
-        fill={palette.windowLight}
+        fill={halationFill("s8-zone-halo")}
         opacity={zoneOpacity(frame, fridgeLocal, 0.22)}
       />
       <circle
         cx={CUTAWAY.lamp.cx}
         cy={CUTAWAY.lamp.cy}
         r={CUTAWAY.lamp.r + 10}
-        fill={palette.windowLight}
+        fill={halationFill("s8-zone-halo")}
         opacity={zoneOpacity(frame, lampLocal, 0.25)}
       />
 
