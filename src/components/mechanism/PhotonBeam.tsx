@@ -6,6 +6,7 @@
 // interpolate-driven.
 
 import { interpolate, useCurrentFrame } from "remotion";
+import { halationDefs, headHalo } from "../fx/Halation";
 import { ease, photon, palette } from "../../tokens";
 import { HEIGHT, WIDTH } from "../../timeline";
 
@@ -29,6 +30,7 @@ export const PhotonBeam: React.FC<{
   }
   const hx = start[0] + (target[0] - start[0]) * p;
   const hy = start[1] + (target[1] - start[1]) * p;
+  const headR = 6; // the travelling core; the halo is sized from it
   const tail = 90; // streak length behind the head
   const dx = target[0] - start[0];
   const dy = target[1] - start[1];
@@ -74,12 +76,27 @@ export const PhotonBeam: React.FC<{
       <circle cx={target[0]} cy={target[1]} r={6 * (1 - afterP * 0.6)} fill={photon.head} opacity={0.8 * (1 - afterP)} />
     );
   }
+  // TOK-6: the travelling head is a bare emitter, so a lens would scatter it.
+  // One soft field, sized from the core and capped by glow.maxStopOpacity, drawn
+  // under the streak so both the line and the core stay sharp. Background rain
+  // (mode "neutral") is excluded on purpose: haloing every unfocused photon turns
+  // the field into bokeh, which is the filtered look this pass must avoid. After
+  // impact there is nothing to add, because each mode's own after-art already
+  // carries the arrival.
+  const halo =
+    mode === "neutral" ? null : (
+      <>
+        {halationDefs("s3-photon-halo", "head", photon.head)}
+        {headHalo("s3-photon-halo", hx, hy, headR)}
+      </>
+    );
   return (
     <svg width={WIDTH} height={HEIGHT} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
       {p < 1 ? (
         <>
+          {halo}
           <line x1={txp} y1={typ} x2={hx} y2={hy} stroke={photon.beam} strokeWidth={5} opacity={0.85} strokeLinecap="round" />
-          <circle cx={hx} cy={hy} r={6} fill={photon.head} />
+          <circle cx={hx} cy={hy} r={headR} fill={photon.head} />
         </>
       ) : null}
       {afterArt}
